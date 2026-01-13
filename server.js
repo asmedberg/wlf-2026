@@ -22,6 +22,22 @@ app.prepare().then(() => {
 
   io.on("connection", socket => {
     console.log("a user connected", socket.id);
+
+    // listens for ai prompt from form and returns "ok" if received
+    socket.on("ai prompt", (prompts, callback) => {
+      console.log(prompts);
+      callback({
+        status: "ok"
+      });
+    });
+
+    socket.on("ai name", (name, callback) => {
+      console.log("Name", name);
+      callback({
+        status: "ok"
+      });
+    });
+
     socket.on("disconnect", reason => {
       console.log("a user disconnected", socket.id, reason);
     });

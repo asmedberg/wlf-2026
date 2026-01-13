@@ -20,26 +20,46 @@ app.prepare().then(() => {
     }
   });
 
+  let connectedUserMap = new Map();
+
   io.on("connection", socket => {
     console.log("a user connected", socket.id);
 
+    let connectedUserId = socket.id;
+
+    connectedUserMap.set(socket.id, { prompts: { one: undefined, two: undefined, three: undefined }, name: undefined });
+
     // listens for ai prompt from form and returns "ok" if received
     socket.on("ai prompt", (prompts, callback) => {
-      console.log(prompts);
+      //find user by their socket in the map the update name property of value
+      let user = connectedUserMap.get(connectedUserId);
+      user.prompts.one = prompts.questionOne;
+      user.prompts.two = prompts.questionTwo;
+      user.prompts.three = prompts.questionThree;
+
       callback({
         status: "ok"
       });
+
+      console.log(connectedUserMap);
     });
 
     socket.on("ai name", (name, callback) => {
-      console.log("Name", name);
+      //find user by their socket in the map the update name property of value
+      let user = connectedUserMap.get(connectedUserId);
+      user.name = name;
+
       callback({
         status: "ok"
       });
+
+      console.log(connectedUserMap);
     });
 
     socket.on("disconnect", reason => {
       console.log("a user disconnected", socket.id, reason);
+      // delete user from map using user id
+      connectedUserMap.delete(connectedUserId);
     });
   });
 

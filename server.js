@@ -27,7 +27,13 @@ app.prepare().then(() => {
 
     let connectedUserId = socket.id;
 
-    connectedUserMap.set(socket.id, { prompts: { one: undefined, two: undefined, three: undefined }, name: undefined });
+    connectedUserMap.set(socket.id, {
+      prompts: { one: undefined, two: undefined, three: undefined },
+      name: undefined,
+      timeStamp: undefined
+    });
+
+    console.log(connectedUserMap);
 
     // listens for ai prompt from form and returns "ok" if received
     socket.on("ai prompt", (prompts, callback) => {
@@ -36,6 +42,7 @@ app.prepare().then(() => {
       user.prompts.one = prompts.questionOne;
       user.prompts.two = prompts.questionTwo;
       user.prompts.three = prompts.questionThree;
+      user.timeStamp = new Date();
 
       callback({
         status: "ok"

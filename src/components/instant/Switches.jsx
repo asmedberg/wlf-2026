@@ -6,7 +6,6 @@ export default function Switches() {
   const [switches, setSwitches] = useState({});
 
   const toggleSwitch = s => {
-    console.log("onClick", s);
     socket.emit("toggle switch", s);
   };
 

@@ -100,7 +100,7 @@ export default function PromptForm({ onSubmit }) {
 
   const handleChange = e => setValues(v => Object.keys({ ...v, [e.target.name]: e.target.value }));
 
-  const isValid = useMemo(() => Object.values(values).every(v => v.trim() !== ""), [values]);
+  const isValid = useMemo(() => Object.keys(values).length === 3, [values]);
 
   return (
     <form onSubmit={onSubmit}>

@@ -27,18 +27,12 @@ const UserProvider = ({ children }) => {
       setConnected(false);
     }
 
-    // function onFooEvent(value) {
-    //   setFooEvents(previous => [...previous, value]);
-    // }
-
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
-    // socket.on("foo", onFooEvent);
 
     return () => {
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
-      // socket.off("foo", onFooEvent);
     };
   }, []);
 

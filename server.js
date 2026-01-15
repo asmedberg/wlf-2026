@@ -47,6 +47,15 @@ app.prepare().then(() => {
         status: "ok"
       });
 
+      io.emit("new prompt", {
+        id: connectedUserId,
+        first: user.prompts.one,
+        second: user.prompts.two,
+        third: user.prompts.three,
+        name: user.name,
+        timestamp: user.timeStamp
+      });
+
       console.log(connectedUserMap);
     });
 
@@ -59,6 +68,8 @@ app.prepare().then(() => {
       callback({
         status: "ok"
       });
+
+      io.emit("update name", { id: connectedUserId, name: user.name });
 
       console.log(connectedUserMap);
     });

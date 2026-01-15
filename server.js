@@ -21,6 +21,7 @@ app.prepare().then(() => {
   });
 
   let connectedUserMap = new Map();
+  let switchMap = new Map();
 
   io.on("connection", socket => {
     console.log("a user connected", socket.id);
@@ -32,8 +33,6 @@ app.prepare().then(() => {
       name: undefined,
       timeStamp: undefined
     });
-
-    console.log(connectedUserMap);
 
     // listens for ai prompt from form and returns "ok" if received
     socket.on("ai prompt", (prompts, callback) => {
@@ -51,6 +50,7 @@ app.prepare().then(() => {
       console.log(connectedUserMap);
     });
 
+    // listerns for user name for ai experience
     socket.on("ai name", (name, callback) => {
       //find user by their socket in the map the update name property of value
       let user = connectedUserMap.get(connectedUserId);
@@ -61,6 +61,32 @@ app.prepare().then(() => {
       });
 
       console.log(connectedUserMap);
+    });
+
+    //listen for msg from TouchDesigner
+    socket.on("init switches", switches => {
+      switches.forEach(s => {
+        switchMap.set(s.name, { status: s.status, state: s.state });
+      });
+      console.log("init switch", switchMap);
+      socket.emit("send switches", switchMap);
+    });
+
+    // listen for client request for switches
+    socket.on("get switches", () => {
+      const serialized = [...switchMap.entries()];
+      io.to(socket.id).emit("send switches", serialized);
+    });
+
+    // listen for switch toggle from clients
+    socket.on("toggle switch", s => {
+      const current = switchMap.get(s.switch);
+      current.state = s.state;
+      // serialize switch map and send to clients
+      const serialized = [...switchMap.entries()];
+      io.emit("send switches", serialized);
+      // send switch key and state value to TD
+      io.emit("toggle button", { switch: s.switch, state: current.state });
     });
 
     socket.on("disconnect", reason => {

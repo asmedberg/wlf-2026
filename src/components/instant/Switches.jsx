@@ -6,17 +6,21 @@ export default function Switches() {
   const [switches, setSwitches] = useState({});
 
   const toggleSwitch = s => {
-    socket.emit("toggle switch", s);
+    socket.emit("toggle switch", { switch: s, state: !switches[s].state });
   };
 
   useEffect(() => {
-    function updateSwitches(switches) {
-      setSwitches(switches);
+    function updateSwitches(switchMap) {
+      setSwitches(switchMap);
     }
     // request switches from server
     socket.emit("get switches");
     // listen for server response for switch request
-    socket.on("send switches", switches => updateSwitches(switches));
+    socket.on("send switches", switchMap => {
+      // convert array of [key, value] pairs to plain object
+      const switchesObj = Object.fromEntries(switchMap);
+      updateSwitches(switchesObj);
+    });
     // cleanup
     return () => socket.off("send switches", updateSwitches);
   }, []);
@@ -33,7 +37,7 @@ export default function Switches() {
             switches[s].state ? "bg-white text-black" : "bg-transparent text-white"
           }`}
         >
-          Switch: {s}
+          {s}
         </button>
       ))}
     </div>

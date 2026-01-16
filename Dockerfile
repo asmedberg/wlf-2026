@@ -30,24 +30,8 @@ RUN --mount=type=bind,source=package.json,target=package.json \
     npm ci --omit=dev
 
 ################################################################################
-# Create a stage for building the application.
-FROM deps AS build
-
-# Download additional development dependencies before building, as some projects require
-# "devDependencies" to be installed to build. If you don't need this, remove this step.
-RUN --mount=type=bind,source=package.json,target=package.json \
-    --mount=type=bind,source=package-lock.json,target=package-lock.json \
-    --mount=type=cache,target=/root/.npm \
-    npm ci
-
-# Copy the rest of the source files into the image.
-COPY . .
-# Run the build script.
-RUN npm run build
-
-################################################################################
 # Create a new stage to run the application with minimal runtime dependencies
-# where the necessary files are copied from the build stage.
+# where the necessary files are copied from the deps stage.
 FROM base AS final
 
 # Use production node environment by default.
@@ -59,10 +43,9 @@ USER node
 # Copy package.json so that package manager commands can be used.
 COPY package.json .
 
-# Copy the production dependencies from the deps stage and also
-# the built application from the build stage into the image.
+# Copy the production dependencies from the deps stage and the source code.
 COPY --from=deps /root/app/node_modules ./node_modules
-COPY --from=build /root/app/./ ././
+COPY . ./
 
 
 # Expose the port that the application listens on.

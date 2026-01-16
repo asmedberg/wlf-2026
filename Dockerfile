@@ -13,7 +13,7 @@ ARG NODE_VERSION=24.11.1
 FROM node:${NODE_VERSION}-alpine AS base
 
 # Set working directory for all build stages.
-WORKDIR /root/app
+WORKDIR /app
 
 
 ################################################################################
@@ -26,7 +26,7 @@ FROM base AS deps
 # into this layer.
 RUN --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
-    --mount=type=cache,target=/root/.npm \
+    --mount=type=cache,target=/home/node/.npm \
     npm ci --omit=dev
 
 ################################################################################
@@ -44,7 +44,7 @@ USER node
 COPY package.json .
 
 # Copy the production dependencies from the deps stage and the source code.
-COPY --from=deps /root/app/node_modules ./node_modules
+COPY --from=deps /app/node_modules ./node_modules
 COPY . ./
 
 

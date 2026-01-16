@@ -30,6 +30,20 @@ RUN --mount=type=bind,source=package.json,target=package.json \
     npm ci --omit=dev
 
 ################################################################################
+# Create a stage for building the application.
+FROM base AS build
+
+# Copy package.json and node_modules from deps stage.
+COPY package.json .
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy source code.
+COPY . ./
+
+# Build the application.
+RUN npm run build
+
+################################################################################
 # Create a new stage to run the application with minimal runtime dependencies
 # where the necessary files are copied from the deps stage.
 FROM base AS final
@@ -43,8 +57,9 @@ USER node
 # Copy package.json so that package manager commands can be used.
 COPY package.json .
 
-# Copy the production dependencies from the deps stage and the source code.
+# Copy the production dependencies from the deps stage and the built application.
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/.next ./.next
 COPY . ./
 
 

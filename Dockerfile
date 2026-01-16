@@ -33,9 +33,11 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 # Create a stage for building the application.
 FROM base AS build
 
-# Copy package.json and node_modules from deps stage.
-COPY package.json .
-COPY --from=deps /app/node_modules ./node_modules
+# Install dependencies including dev dependencies for the build.
+RUN --mount=type=bind,source=package.json,target=package.json \
+    --mount=type=bind,source=package-lock.json,target=package-lock.json \
+    --mount=type=cache,target=/home/node/.npm \
+    npm ci
 
 # Copy source code.
 COPY . ./

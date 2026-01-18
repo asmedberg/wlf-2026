@@ -14,7 +14,7 @@ export default function Experience() {
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData.entries());
 
-    socket.emit("ai prompt", data, res => {
+    socket.emit("ai-prompt", data, res => {
       if (res.status === "ok") {
         setPromptSent(true);
       }
@@ -23,7 +23,7 @@ export default function Experience() {
 
   const handleNameSubmit = value => {
     console.log(value);
-    socket.emit("ai name", value, res => {
+    socket.emit("ai-name", value, res => {
       if (res.status === "ok") {
         setNameSent(true);
       }

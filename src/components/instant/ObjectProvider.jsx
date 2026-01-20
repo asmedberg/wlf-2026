@@ -60,6 +60,13 @@ export function ObjectProvider({ children }) {
       window.dispatchEvent(new CustomEvent("object-message", { detail: message }));
     });
 
+    socketInstance.on("removed-from-object", data => {
+      console.log("Removed from object:", data);
+      setCurrentObject(null);
+      // Dispatch custom event for UI notification
+      window.dispatchEvent(new CustomEvent("removed-from-object", { detail: data }));
+    });
+
     return () => {
       socketInstance.disconnect();
     };

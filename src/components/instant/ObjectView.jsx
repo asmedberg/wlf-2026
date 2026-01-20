@@ -6,6 +6,7 @@ export default function ObjectView() {
   const { currentObject, leaveObject, sendToObject } = useObjects();
   const [messages, setMessages] = useState([]);
   const [inputData, setInputData] = useState("");
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
 
   const handleLeaveObject = async () => {
     const result = await leaveObject();
@@ -26,13 +27,29 @@ export default function ObjectView() {
       setMessages(prev => [...prev, event.detail]);
     };
 
-    window.addEventListener("object-message", handleObjectMessage);
+    const handleRemovedFromObject = event => {
+      if (event.detail.reason === "task-completed") {
+        setShowCompletionMessage(true);
+        setTimeout(() => setShowCompletionMessage(false), 5000);
+      }
+    };
 
-    return () => window.removeEventListener("object-message", handleObjectMessage);
+    window.addEventListener("object-message", handleObjectMessage);
+    window.addEventListener("removed-from-object", handleRemovedFromObject);
+
+    return () => {
+      window.removeEventListener("object-message", handleObjectMessage);
+      window.removeEventListener("object-message", handleRemovedFromObject);
+    };
   }, []);
 
   return (
     <div>
+      {showCompletionMessage && (
+        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+          Task completed! Returning to lobby...
+        </div>
+      )}
       <div className="flex justify-between items-end mb-6">
         <h2 className="text-xl font-bold">{currentObject?.replace("object", "Object ")}</h2>
         <button

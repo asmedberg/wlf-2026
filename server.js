@@ -64,6 +64,9 @@ app.prepare().then(() => {
       timeStamp: undefined
     });
 
+    /*******************************
+     * Object Section
+     *******************************/
     // Handle TouchDesigner connection
     socket.on("register-touchdesigner", () => {
       console.log("TouchDesigner registered:", socket.id);
@@ -177,9 +180,57 @@ app.prepare().then(() => {
       });
     });
 
-    /******
+    // Handle TouchDesigner completing a task and removing user from object
+    socket.on("complete-and-remove-user", objectId => {
+      // Verify this is TouchDesigner
+      if (!socket.data.isTouchDesigner) {
+        return socket.emit("error", { message: "Unauthorized" });
+      }
+
+      // Verify object exists
+      if (!objectState[objectId]) {
+        return socket.emit("error", { message: "Object does not exist" });
+      }
+
+      const userId = objectState[objectId].userId;
+
+      // Check if there's a user in the object
+      if (!userId || !objectState[objectId].occupied) {
+        return socket.emit("error", { message: "No user in object" });
+      }
+
+      // Get the user's socket
+      const userSocket = io.sockets.sockets.get(userId);
+
+      if (userSocket) {
+        // Remove user from object
+        userSocket.leave(objectId);
+        objectState[objectId].occupied = false;
+        objectState[objectId].userId = null;
+        objects.delete(userId);
+
+        console.log(`TouchDesigner removed user ${userId} from ${objectId}`);
+
+        // Notify the user they were removed (task completed)
+        userSocket.emit("removed-from-object", {
+          objectId,
+          reason: "task-completed"
+        });
+
+        // Notify TouchDesigner of successful removal
+        socket.emit("user-removed-success", {
+          objectId,
+          userId
+        });
+
+        // Broadcast updated availability
+        broadcastObjectAvailability();
+      }
+    });
+
+    /*******************************
      * AI Section
-     */
+     *******************************/
     // listens for ai prompt from form and returns "ok" if received
     socket.on("ai-prompt", (prompts, callback) => {
       //find user by their socket in the map the update name property of value

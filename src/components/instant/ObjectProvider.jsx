@@ -61,9 +61,10 @@ export function ObjectProvider({ children }) {
 
     socketInstance.on("removed-from-object", data => {
       console.log("Removed from object:", data);
-      setCurrentObject(null);
       // Dispatch custom event for UI notification
       window.dispatchEvent(new CustomEvent("removed-from-object", { detail: data }));
+      // Delay clearing currentObject to allow completion message to display
+      setTimeout(() => setCurrentObject(null), 6000);
     });
 
     return () => {

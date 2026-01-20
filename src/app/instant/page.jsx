@@ -1,11 +1,11 @@
-import UserProvider from "@/components/UserProvider";
-import Switches from "@/components/instant/Switches";
+import { ObjectProvider } from "@/components/instant/ObjectProvider";
+import Objects from "@/components/instant/Objects";
 
 export default function Page() {
   return (
-    <UserProvider>
-      <h1 className="text-2xl text-center font-bold uppercase">Instant Experience</h1>
-      <Switches />
-    </UserProvider>
+    <ObjectProvider>
+      <h1 className="mb-6 text-2xl text-center font-bold uppercase">Instant Experience</h1>
+      <Objects />
+    </ObjectProvider>
   );
 }

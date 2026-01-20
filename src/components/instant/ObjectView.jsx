@@ -39,7 +39,7 @@ export default function ObjectView() {
     const handleRemovedFromObject = event => {
       if (event.detail.reason === "task-completed") {
         setShowCompletionMessage(true);
-        setTimeout(() => setShowCompletionMessage(false), 5000);
+        setTimeout(() => router.push("/thank-you"), 2000);
       }
     };
 
@@ -50,7 +50,7 @@ export default function ObjectView() {
       window.removeEventListener("object-running", handleObjectRunning);
       window.removeEventListener("removed-from-object", handleRemovedFromObject);
     };
-  }, []);
+  }, [router]);
 
   return (
     <div>

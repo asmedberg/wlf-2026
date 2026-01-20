@@ -63,8 +63,8 @@ export function ObjectProvider({ children }) {
       console.log("Removed from object:", data);
       // Dispatch custom event for UI notification
       window.dispatchEvent(new CustomEvent("removed-from-object", { detail: data }));
-      // Delay clearing currentObject to allow completion message to display
-      setTimeout(() => setCurrentObject(null), 6000);
+      // Delay clearing currentObject to allow navigation to complete
+      setTimeout(() => setCurrentObject(null), 3000);
     });
 
     return () => {

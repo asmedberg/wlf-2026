@@ -165,19 +165,52 @@ app.prepare().then(() => {
     });
 
     // Handle messages from user to their object (including TouchDesigner)
-    socket.on("object-message", data => {
+    socket.on("user-message", () => {
       const objectId = objects.get(socket.id);
 
       if (!objectId) {
         return socket.emit("error", { message: "Not in an object" });
       }
 
+      console.log("Message sent from user " + socket.id);
+
       // Broadcast to everyone in the object except sender
-      socket.to(objectId).emit("object-message", {
+      socket.to(objectId).emit("user-message", {
         objectId,
-        userId: socket.id,
-        data
+        userId: socket.id
       });
+    });
+
+    // Handle TouchDesigner object initiating and sending message to user
+    socket.on("object-message", objectId => {
+      // Verify this is TouchDesigner
+      if (!socket.data.isTouchDesigner) {
+        return socket.emit("error", { message: "Unauthhorized" });
+      }
+
+      // Verify object exists
+      if (!objectState[objectId]) {
+        return socket.emit("error", { message: "Object does not exist" });
+      }
+
+      const userId = objectState[objectId].userId;
+
+      // Check if there's a user in the object
+      if (!userId || !objectState[objectId].occupied) {
+        return socket.emit("error", { message: "No user in object" });
+      }
+
+      // Get the user's socket
+      const userSocket = io.sockets.sockets.get(userId);
+
+      if (userSocket) {
+        console.log(`TouchDesigner ${objectId} started running by ${userId}`);
+
+        // Notify the user they were removed (task completed)
+        userSocket.emit("object-running", {
+          message: "Running"
+        });
+      }
     });
 
     // Handle TouchDesigner completing a task and removing user from object

@@ -15,7 +15,6 @@ const ObjectContext = createContext({
 export const useObjects = () => useContext(ObjectContext);
 
 export function ObjectProvider({ children }) {
-  // const [socket, setSocket] = useState(null);
   const socketRef = useRef(null);
   const [objects, setObjects] = useState({});
   const [currentObject, setCurrentObject] = useState(null);
@@ -54,10 +53,10 @@ export function ObjectProvider({ children }) {
       console.log("User left object:", data);
     });
 
-    socketInstance.on("object-message", message => {
-      console.log("Message from object:", message);
+    socketInstance.on("object-running", message => {
+      console.log("Running message from object:", message);
       // Dispatch custom event for components to listen to
-      window.dispatchEvent(new CustomEvent("object-message", { detail: message }));
+      window.dispatchEvent(new CustomEvent("object-running", { detail: message }));
     });
 
     socketInstance.on("removed-from-object", data => {
@@ -104,12 +103,12 @@ export function ObjectProvider({ children }) {
     });
   };
 
-  const sendToObject = data => {
+  const sendToObject = () => {
     if (!socketRef.current || !currentObject) {
       console.error("Cannot send message: not in an object");
       return;
     }
-    socketRef.current.emit("object-message", data);
+    socketRef.current.emit("user-message");
   };
 
   const getSocket = () => socketRef.current;

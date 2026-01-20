@@ -1,30 +1,39 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useObjects } from "./ObjectProvider";
 
 export default function ObjectView() {
+  const router = useRouter();
   const { currentObject, leaveObject, sendToObject } = useObjects();
-  const [messages, setMessages] = useState([]);
-  const [inputData, setInputData] = useState("");
+  const [messages, setMessages] = useState(["Ready to start!"]);
   const [showCompletionMessage, setShowCompletionMessage] = useState(false);
+  const startBtnRef = useRef(null);
+  const leaveBtnRef = useRef(null);
 
   const handleLeaveObject = async () => {
     const result = await leaveObject();
     if (result.success) {
-      setMessages([]);
+      router.push("/thank-you");
     }
   };
 
   const handleSendMessage = () => {
-    if (inputData.trim()) {
-      sendToObject({ type: "user-data", content: inputData });
-      setInputData("");
+    const start = startBtnRef.current;
+    const leave = leaveBtnRef.current;
+
+    sendToObject();
+    if (start) {
+      start.disabled = true;
+    }
+    if (leave) {
+      leave.disabled = true;
     }
   };
 
   useEffect(() => {
-    const handleObjectMessage = event => {
-      setMessages(prev => [...prev, event.detail]);
+    const handleObjectRunning = event => {
+      setMessages(prev => [...prev, event.detail.message]);
     };
 
     const handleRemovedFromObject = event => {
@@ -34,12 +43,12 @@ export default function ObjectView() {
       }
     };
 
-    window.addEventListener("object-message", handleObjectMessage);
+    window.addEventListener("object-running", handleObjectRunning);
     window.addEventListener("removed-from-object", handleRemovedFromObject);
 
     return () => {
-      window.removeEventListener("object-message", handleObjectMessage);
-      window.removeEventListener("object-message", handleRemovedFromObject);
+      window.removeEventListener("object-running", handleObjectRunning);
+      window.removeEventListener("removed-from-object", handleRemovedFromObject);
     };
   }, []);
 
@@ -50,43 +59,36 @@ export default function ObjectView() {
           Task completed! Returning to lobby...
         </div>
       )}
-      <div className="flex justify-between items-end mb-6">
-        <h2 className="text-xl font-bold">{currentObject?.replace("object", "Object ")}</h2>
-        <button
-          onClick={handleLeaveObject}
-          className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg cursor-pointer"
-        >
-          Leave Object
-        </button>
-      </div>
 
-      <div className="rounded-lg mb-4 h-96 p-2 bg-gray-900 overflow-y-auto">
-        <h2 className="text-xl font-semibold mb-4">Messages from TouchDesigner</h2>
+      <h2 className="text-xl font-bold">{currentObject?.replace("object", "Object ")}</h2>
+
+      <div className="rounded-lg mb-4 h-48 p-2 bg-gray-900 overflow-y-auto">
+        <h2 className="text-lg font-semibold mb-4">Messages from TouchDesigner</h2>
         {messages.length === 0 ? (
           <p className="text-gray-500">No messages yet...</p>
         ) : (
           messages.map((msg, idx) => (
-            <div key={idx} className="bg-white p-3 rounded mb-2">
-              <pre className="text-sm">{JSON.stringify(msg, null, 2)}</pre>
+            <div key={idx} className="text-white my-2">
+              <pre className="text-sm">{msg}</pre>
             </div>
           ))
         )}
       </div>
 
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={inputData}
-          onChange={e => setInputData(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && handleSendMessage()}
-          placeholder="Send data to TouchDesigner..."
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
-        />
+      <div className="flex items-center gap-4">
         <button
+          ref={startBtnRef}
           onClick={handleSendMessage}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg cursor-pointer"
+          className="basis-1/2 bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
         >
-          Send
+          Start
+        </button>
+        <button
+          ref={leaveBtnRef}
+          onClick={handleLeaveObject}
+          className="basis-1/2 bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg cursor-pointer disabled:bg-gray-500 disabled:cursor-not-allowed"
+        >
+          Leave
         </button>
       </div>
     </div>

@@ -8,6 +8,16 @@ const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
 const handler = app.getRequestHandler();
 
+// Submission queue management
+const submissions = new Map(); // submissionId -> submission data
+const userSubmissions = new Map(); // socketId -> submissionId
+let submissionCounter = 0;
+
+// Configuration
+const AVERAGE_PROCESSING_TIME_MS = 120000; // 2 minutes per submission (adjust based on your needs)
+// IMPORTANT: Update this value based on how long TouchDesigner typically takes to process each submission
+// This is used to calculate estimated wait times for users in the queue
+
 // Object state management
 const TOTAL_OBJECTS = 10;
 const objectState = {};
@@ -34,7 +44,53 @@ app.prepare().then(() => {
     }
   });
 
-  let connectedUserMap = new Map();
+  // Helper function to generate unique submission ID
+  function generateSubmissionId() {
+    submissionCounter++;
+    return `SUB_${Date.now()}_${submissionCounter}`;
+  }
+
+  // Helper function to get queue position
+  function getQueuePosition(submissionId) {
+    const waitingSubmissions = Array.from(submissions.values())
+      .filter(sub => sub.status === "waiting")
+      .sort((a, b) => a.timestamp - b.timestamp);
+
+    const position = waitingSubmissions.findIndex(sub => sub.id === submissionId);
+    return position >= 0 ? position + 1 : null;
+  }
+
+  // Helper function to calculate estimated wait time
+  function getEstimatedWaitTime(submissionId) {
+    const position = getQueuePosition(submissionId);
+    if (!position || position === 1) {
+      return 0; // No wait if you're first or not in queue
+    }
+
+    // Calculate based on people ahead in queue
+    const peopleAhead = position - 1;
+    const estimatedMs = peopleAhead * AVERAGE_PROCESSING_TIME_MS;
+
+    return Math.ceil(estimatedMs / 1000); // Return in seconds
+  }
+
+  // Helper function to broadcast queue updates to all waiting users
+  function broadcastQueueUpdates() {
+    for (const [submissionId, submission] of submissions.entries()) {
+      if (submission.socketId && submission.status === "waiting") {
+        const userSocket = io.sockets.sockets.get(submission.socketId);
+        if (userSocket) {
+          userSocket.emit("queue-update", {
+            submissionId,
+            position: getQueuePosition(submissionId),
+            status: submission.status,
+            estimatedWaitTime: getEstimatedWaitTime(submissionId),
+            totalWaiting: Array.from(submissions.values()).filter(s => s.status === "waiting").length
+          });
+        }
+      }
+    }
+  }
 
   // Helper function to get current object availability
   function getObjectAvailability() {
@@ -55,14 +111,6 @@ app.prepare().then(() => {
 
   io.on("connection", socket => {
     console.log("a user connected", socket.id);
-
-    let connectedUserId = socket.id;
-
-    connectedUserMap.set(socket.id, {
-      prompts: { one: undefined, two: undefined, three: undefined },
-      name: undefined,
-      timeStamp: undefined
-    });
 
     /*******************************
      * Object Section
@@ -264,50 +312,176 @@ app.prepare().then(() => {
     /*******************************
      * AI Section
      *******************************/
-    // listens for ai prompt from form and returns "ok" if received
-    socket.on("ai-prompt", (prompts, callback) => {
-      //find user by their socket in the map the update name property of value
-      let user = connectedUserMap.get(connectedUserId);
-      user.prompts.one = prompts.questionOne;
-      user.prompts.two = prompts.questionTwo;
-      user.prompts.three = prompts.questionThree;
-      user.timeStamp = new Date();
 
-      callback({
-        status: "ok"
-      });
+    // Handle initial form submission (questions)
+    socket.on("submit-questions", (answers, callback) => {
+      const submissionId = generateSubmissionId();
 
-      io.emit("new-prompt", {
-        id: connectedUserId,
-        first: user.prompts.one,
-        second: user.prompts.two,
-        third: user.prompts.three,
-        name: user.name,
-        timestamp: user.timeStamp
-      });
+      // Create submission entry
+      const submission = {
+        id: submissionId,
+        socketId: socket.id,
+        answers,
+        name: null,
+        status: "pending-name", // waiting for name submission
+        timestamp: Date.now()
+      };
 
-      console.log(connectedUserMap);
+      submissions.set(submissionId, submission);
+      userSubmissions.set(socket.id, submissionId);
+
+      console.log(`Questions submitted: ${submissionId}`);
+
+      // Send answers to TouchDesigner immediately
+      const touchDesignerSockets = Array.from(io.sockets.sockets.values()).filter(s => s.data.isTouchDesigner);
+
+      if (touchDesignerSockets.length > 0) {
+        touchDesignerSockets.forEach(tdSocket => {
+          tdSocket.emit("answers-submitted", {
+            id: submissionId,
+            answers: submission.answers,
+            timestamp: submission.timestamp
+          });
+        });
+      }
+
+      callback({ success: true, submissionId });
     });
 
-    // listerns for user name for ai experience
-    socket.on("ai-name", (name, callback) => {
-      //find user by their socket in the map the update name property of value
-      let user = connectedUserMap.get(connectedUserId);
-      user.name = name;
+    // Handle name submission
+    socket.on("submit-name", (data, callback) => {
+      const { submissionId, name } = data;
+
+      // Validate submission exists
+      const submission = submissions.get(submissionId);
+      if (!submission) {
+        return callback({ success: false, error: "Submission not found" });
+      }
+
+      // Validate it's the same user
+      if (submission.socketId !== socket.id) {
+        return callback({ success: false, error: "Unauthorized" });
+      }
+
+      // Update submission with name and set to waiting
+      submission.name = name;
+      submission.status = "waiting";
+      submissions.set(submissionId, submission);
+
+      console.log(`Name submitted for ${submissionId}: ${name}`);
+
+      // Send name to TouchDesigner
+      const touchDesignerSockets = Array.from(io.sockets.sockets.values()).filter(s => s.data.isTouchDesigner);
+
+      if (touchDesignerSockets.length > 0) {
+        touchDesignerSockets.forEach(tdSocket => {
+          tdSocket.emit("name-submitted", {
+            id: submissionId,
+            name: submission.name
+          });
+        });
+      }
+
+      const position = getQueuePosition(submissionId);
 
       callback({
-        status: "ok"
+        success: true,
+        submissionId,
+        position,
+        estimatedWaitTime: getEstimatedWaitTime(submissionId),
+        status: "waiting"
       });
 
-      io.emit("update-name", { id: connectedUserId, name: user.name });
+      // Broadcast queue updates to all waiting users
+      broadcastQueueUpdates();
+    });
 
-      console.log(connectedUserMap);
+    // Handle TouchDesigner updating submission status
+    socket.on("update-submission-status", data => {
+      // Verify this is TouchDesigner
+      if (!socket.data.isTouchDesigner) {
+        return socket.emit("error", { message: "Unauthorized" });
+      }
+
+      const { submissionId, status } = data; // status: 'waiting', 'processing', 'completed'
+
+      const submission = submissions.get(submissionId);
+      if (!submission) {
+        return socket.emit("error", { message: "Submission not found" });
+      }
+
+      console.log(`Updating ${submissionId} status: ${submission.status} -> ${status}`);
+
+      submission.status = status;
+      submissions.set(submissionId, submission);
+
+      // Notify the user
+      const userSocket = io.sockets.sockets.get(submission.socketId);
+      if (userSocket) {
+        const position = status === "waiting" ? getQueuePosition(submissionId) : null;
+        const estimatedWaitTime = status === "waiting" ? getEstimatedWaitTime(submissionId) : null;
+
+        userSocket.emit("status-update", {
+          submissionId,
+          status,
+          position,
+          estimatedWaitTime
+        });
+      }
+
+      // If status changed to processing or completed, update queue for waiting users
+      if (status === "processing" || status === "completed") {
+        broadcastQueueUpdates();
+      }
+
+      // Confirm to TouchDesigner
+      socket.emit("status-update-confirmed", { submissionId, status });
+    });
+
+    // Handle TouchDesigner requesting all submissions
+    socket.on("get-all-submissions", () => {
+      if (!socket.data.isTouchDesigner) {
+        return socket.emit("error", { message: "Unauthorized" });
+      }
+
+      const allSubmissions = Array.from(submissions.values())
+        .filter(sub => sub.status !== "pending-name")
+        .map(sub => ({
+          id: sub.id,
+          name: sub.name,
+          answers: sub.answers,
+          status: sub.status,
+          timestamp: sub.timestamp
+        }));
+
+      socket.emit("all-submissions", allSubmissions);
+    });
+
+    // Handle user requesting their queue status
+    socket.on("get-queue-status", (submissionId, callback) => {
+      const submission = submissions.get(submissionId);
+
+      if (!submission) {
+        return callback({ success: false, error: "Submission not found" });
+      }
+
+      const position = submission.status === "waiting" ? getQueuePosition(submissionId) : null;
+      const estimatedWaitTime = submission.status === "waiting" ? getEstimatedWaitTime(submissionId) : null;
+
+      callback({
+        success: true,
+        submissionId,
+        status: submission.status,
+        position,
+        estimatedWaitTime,
+        name: submission.name
+      });
     });
 
     socket.on("disconnect", reason => {
       console.log("a user disconnected", socket.id, reason);
       // delete user from map using user id
-      connectedUserMap.delete(connectedUserId);
+      // connectedUserMap.delete(connectedUserId);
 
       // If TouchDesigner disconnected
       if (socket.data.isTouchDesigner) {
@@ -337,6 +511,17 @@ app.prepare().then(() => {
 
         broadcastObjectAvailability();
       }
+
+      const submissionId = userSubmissions.get(socket.id);
+      if (submissionId) {
+        const submission = submissions.get(submissionId);
+        if (submission && submission.status === "pending-name") {
+          // Remove incomplete submissions
+          submissions.delete(submissionId);
+          userSubmissions.delete(socket.id);
+          console.log(`Removed incomplete submission: ${submissionId}`);
+        }
+      }
     });
   });
 
@@ -351,3 +536,14 @@ app.prepare().then(() => {
 
   console.log(`> Server listening at http://${hostname}:${port} as ${dev ? "development" : process.env.NODE_ENV}`);
 });
+
+// // Optional: Clean up old completed submissions periodically
+// setInterval(() => {
+//   const oneHourAgo = Date.now() - (60 * 60 * 1000);
+//   for (const [submissionId, submission] of submissions.entries()) {
+//     if (submission.status === 'completed' && submission.timestamp < oneHourAgo) {
+//       submissions.delete(submissionId);
+//       console.log(`Cleaned up old submission: ${submissionId}`);
+//     }
+//   }
+// }, 5 * 60 * 1000); // Run every 5 minutes

@@ -1,8 +1,8 @@
 "use client";
-import { useObjects } from "./ObjectProvider";
+import { useSocket } from "@/lib/SocketProvider";
 
 export default function ObjectLobby() {
-  const { objects, isConnected, joinObject } = useObjects();
+  const { objects, isConnected, joinObject } = useSocket();
 
   const handleJoinObject = async objectId => {
     const result = await joinObject(objectId);

@@ -2,8 +2,8 @@
 import { createContext, useState, useEffect, useContext, useRef } from "react";
 import { io } from "socket.io-client";
 
-const ObjectContext = createContext({
-  socket: null,
+const SocketContext = createContext({
+  getSocket: null,
   objects: {},
   currentObject: null,
   isConnected: false,
@@ -12,9 +12,9 @@ const ObjectContext = createContext({
   sendToObject: () => {}
 });
 
-export const useObjects = () => useContext(ObjectContext);
+export const useSocket = () => useContext(SocketContext);
 
-export function ObjectProvider({ children }) {
+export function SocketProvider({ children }) {
   const socketRef = useRef(null);
   const [objects, setObjects] = useState({});
   const [currentObject, setCurrentObject] = useState(null);
@@ -115,7 +115,7 @@ export function ObjectProvider({ children }) {
   const getSocket = () => socketRef.current;
 
   return (
-    <ObjectContext.Provider
+    <SocketContext.Provider
       value={{
         getSocket,
         objects,
@@ -127,6 +127,6 @@ export function ObjectProvider({ children }) {
       }}
     >
       {children}
-    </ObjectContext.Provider>
+    </SocketContext.Provider>
   );
 }

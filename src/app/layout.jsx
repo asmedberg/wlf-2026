@@ -1,3 +1,4 @@
+import { SocketProvider } from "@/lib/SocketProvider";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -20,7 +21,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <div className="max-w-md mx-auto py-8 px-2">{children}</div>
+        <SocketProvider>
+          <div className="max-w-md mx-auto py-8 px-2">{children}</div>
+        </SocketProvider>
       </body>
     </html>
   );

@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useObjects } from "./ObjectProvider";
+import { useSocket } from "@/lib/SocketProvider";
 
 export default function ObjectView() {
   const router = useRouter();
-  const { currentObject, leaveObject, sendToObject } = useObjects();
+  const { currentObject, leaveObject, sendToObject } = useSocket();
   const [messages, setMessages] = useState(["Ready to start!"]);
   const [showCompletionMessage, setShowCompletionMessage] = useState(false);
   const startBtnRef = useRef(null);

@@ -167,9 +167,12 @@ function QuestionForm({ answers, onAnswerChange, onSubmit, isSubmitting, allQues
 // ============================================
 
 function NameForm({ name, onNameChange, onSubmit, isSubmitting, error }) {
+  // Validate format: FIRSTNAME L (all caps, space, single letter)
+  const isValidFormat = /^[A-Z]+\s[A-Z]$/.test(name);
+
   return (
     <>
-      <h2 className="text-xl font-bold mb-6">Enter Your Name</h2>
+      <h1 className="text-3xl font-bold mb-6">Enter Your Name</h1>
 
       <form onSubmit={onSubmit} className="space-y-6">
         <div className="space-y-2">
@@ -190,7 +193,7 @@ function NameForm({ name, onNameChange, onSubmit, isSubmitting, error }) {
 
         <button
           type="submit"
-          disabled={!name || isSubmitting}
+          disabled={!isValidFormat || isSubmitting}
           className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-500 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition-colors cursor-pointer"
         >
           {isSubmitting ? "Submitting..." : "Submit"}

@@ -22,7 +22,8 @@ export function SocketProvider({ children }) {
 
   useEffect(() => {
     // Initialize socket connection
-    const socketInstance = io("http://localhost:3000", {
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3000";
+    const socketInstance = io(socketUrl, {
       autoConnect: true
     });
 

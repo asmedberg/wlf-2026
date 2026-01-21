@@ -95,7 +95,7 @@ export default function AIExperience() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div>
       <div>
         {step === "questions" && (
           <QuestionForm
@@ -311,7 +311,7 @@ function QueueView({ submissionId, name }) {
   // Thank you view
   if (showThankYou) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center">
         <div className="text-center">
           <div className="text-6xl mb-6">🎉</div>
           <h1 className="text-4xl font-bold mb-4">Thank You!</h1>
@@ -331,7 +331,7 @@ function QueueView({ submissionId, name }) {
   // Not in queue view
   if (notInQueue) {
     return (
-      <div className="min-h-screen">
+      <div>
         <h1 className="text-3xl font-bold mb-6 text-center">Session Ended</h1>
 
         <div className="text-center mb-6">
@@ -351,7 +351,7 @@ function QueueView({ submissionId, name }) {
 
   // Queue status view
   return (
-    <div className="min-h-screen">
+    <div>
       <>
         <h2 className="text-xl font-bold mb-2">Hello, {name}!</h2>
         <p className="text-gray-600 mb-8 text-sm">ID: {submissionId?.slice(0, 16)}...</p>

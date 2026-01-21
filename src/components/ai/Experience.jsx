@@ -207,7 +207,7 @@ function NameForm({ name, onNameChange, onSubmit, isSubmitting, error }) {
 function QueueView({ submissionId, name }) {
   const { getSocket } = useSocket();
 
-  const [status, setStatus] = useState("waiting"); //'waiting' | 'processing' | 'completed'
+  const [status, setStatus] = useState("waiting"); //'waiting' | 'processing' | 'displaying' | 'completed'
   const [position, setPosition] = useState(null);
   const [estimatedWaitTime, setEstimatedWaitTime] = useState(null);
   const [notInQueue, setNotInQueue] = useState(false);
@@ -288,6 +288,8 @@ function QueueView({ submissionId, name }) {
         return position ? `You are #${position} in queue` : "Waiting in queue...";
       case "processing":
         return "Your submission is being processed...";
+      case "displaying":
+        return "Your experience is now playing!";
       case "completed":
         return "Complete!";
       default:
@@ -301,6 +303,8 @@ function QueueView({ submissionId, name }) {
         return "bg-yellow-100 border-yellow-400 text-yellow-800";
       case "processing":
         return "bg-blue-100 border-blue-400 text-blue-800";
+      case "displaying":
+        return "bg-purple-100 border-purple-400 text-purple-800";
       case "completed":
         return "bg-green-100 border-green-400 text-green-800";
       default:
@@ -386,6 +390,16 @@ function QueueView({ submissionId, name }) {
           <p className="text-sm text-gray-500 mb-4">This won&apos;t take long!</p>
           <div className="mt-4">
             <div className="animate-spin inline-block text-4xl">⚙️</div>
+          </div>
+        </div>
+      )}
+
+      {status === "displaying" && (
+        <div className="text-center text-gray-600">
+          <p className="text-lg mb-2">🎬 Your experience is now playing!</p>
+          <p className="text-sm text-gray-500 mb-4">Enjoy the show</p>
+          <div className="mt-4">
+            <div className="animate-pulse inline-block text-4xl">✨</div>
           </div>
         </div>
       )}

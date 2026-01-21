@@ -7,6 +7,7 @@
 # Want to help us make this template better? Share your feedback here: https://forms.gle/ybq9Krt8jtBL3iCk7
 
 ARG NODE_VERSION=24.11.1
+ARG NEXT_PUBLIC_SOCKET_URL=http://167.99.162.169:8080
 
 ################################################################################
 # Use node image for base image for all stages.
@@ -32,6 +33,9 @@ RUN --mount=type=bind,source=package.json,target=package.json \
 ################################################################################
 # Create a stage for building the application.
 FROM base AS build
+
+ARG NEXT_PUBLIC_SOCKET_URL
+ENV NEXT_PUBLIC_SOCKET_URL=${NEXT_PUBLIC_SOCKET_URL}
 
 # Install dependencies including dev dependencies for the build.
 RUN --mount=type=bind,source=package.json,target=package.json \

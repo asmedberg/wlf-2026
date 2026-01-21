@@ -13,6 +13,7 @@ const profanityList = [
   "dick",
   "dildo",
   "fag",
+  "fart",
   "fuck",
   "hell",
   "hoe",

@@ -1,3 +1,5 @@
+import { questions } from "@/lib/promptQuestions";
+
 export default function QuestionForm({ answers, onAnswerChange, onSubmit, isSubmitting, allQuestionsAnswered }) {
   return (
     <>

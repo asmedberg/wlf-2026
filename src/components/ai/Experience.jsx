@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSocket } from "@/lib/SocketProvider";
 import { questions } from "@/lib/promptQuestions";
 import { validateName } from "@/lib/profanityFilter";

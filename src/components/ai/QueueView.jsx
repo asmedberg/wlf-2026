@@ -1,3 +1,7 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useSocket } from "@/lib/SocketProvider";
+
 export default function QueueView({ submissionId, name }) {
   const { getSocket } = useSocket();
 
@@ -174,7 +178,7 @@ export default function QueueView({ submissionId, name }) {
             <div className="animate-pulse inline-block text-2xl">⏳</div>
           </div>
 
-          <p className="text-xs text-gray-400 mt-4">Updates every 30 seconds</p>
+          <p className="text-xs text-gray-400 mt-4">Updates every 10 seconds</p>
         </div>
       )}
 

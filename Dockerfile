@@ -7,7 +7,7 @@
 # Want to help us make this template better? Share your feedback here: https://forms.gle/ybq9Krt8jtBL3iCk7
 
 ARG NODE_VERSION=24.11.1
-ARG NEXT_PUBLIC_SOCKET_URL=http://167.99.162.169:8080
+ARG NEXT_PUBLIC_SOCKET_URL=http://localhost:3000
 
 ################################################################################
 # Use node image for base image for all stages.

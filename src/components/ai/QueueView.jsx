@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useSocket } from "@/lib/SocketProvider";
 
 export default function QueueView({ submissionId, name }) {
@@ -10,6 +11,8 @@ export default function QueueView({ submissionId, name }) {
   const [estimatedWaitTime, setEstimatedWaitTime] = useState(null);
   const [notInQueue, setNotInQueue] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
+
+  const router = useRouter();
 
   // Format estimated wait time
   const formatWaitTime = seconds => {
@@ -80,6 +83,13 @@ export default function QueueView({ submissionId, name }) {
     };
   }, [submissionId, getSocket]);
 
+  // Handle navigation when thank you is shown
+  useEffect(() => {
+    if (showThankYou) {
+      router.push("/thank-you");
+    }
+  }, [showThankYou, router]);
+
   const getStatusMessage = () => {
     switch (status) {
       case "waiting":
@@ -110,27 +120,7 @@ export default function QueueView({ submissionId, name }) {
     }
   };
 
-  // Thank you view
-  if (showThankYou) {
-    return (
-      <div className="flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-6xl mb-6">🎉</div>
-          <h1 className="text-4xl font-bold mb-4">Thank You!</h1>
-          <p className="text-gray-600 mb-8 text-lg">We appreciate your participation in this experience.</p>
-
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition-colors"
-          >
-            Start New Experience
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Not in queue view
+  // Not in queue status view
   if (notInQueue) {
     return (
       <div>

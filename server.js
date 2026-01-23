@@ -2,7 +2,7 @@ import { createServer } from "http";
 import next from "next";
 import { Server } from "socket.io";
 
-const hostname = "localhost";
+// const hostname = "localhost";
 const port = parseInt(process.env.HOST_PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
@@ -39,7 +39,7 @@ app.prepare().then(() => {
   const io = new Server(httpServer, {
     allowEIO3: true,
     cors: {
-      origin: `http://${hostname}:${port}`,
+      origin: process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:${port}`,
       methods: ["GET", "POST"]
     }
   });
@@ -531,10 +531,13 @@ app.prepare().then(() => {
       process.exit(1);
     })
     .listen(port, () => {
-      console.log(`> Ready on http://${hostname}:${port}`);
+      // process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:3000:${HOST_PORT}`
+      console.log(`> Ready on ${process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:${port}`}`);
     });
 
-  console.log(`> Server listening at http://${hostname}:${port} as ${dev ? "development" : process.env.NODE_ENV}`);
+  console.log(
+    `> Server listening at ${process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:${port}`} as ${dev ? "development" : process.env.NODE_ENV}`
+  );
 });
 
 // // Optional: Clean up old completed submissions periodically

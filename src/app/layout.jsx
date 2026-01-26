@@ -1,16 +1,18 @@
 import { SocketProvider } from "@/lib/SocketProvider";
-import { Geist, Geist_Mono } from "next/font/google";
+// import { Geist, Geist_Mono } from "next/font/google";
+import { Jersey_15 } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jersey15 = Jersey_15({
+  variable: "--font-jersey-15",
+  weight: "400",
   subsets: ["latin"]
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"]
-});
+// const geistMono = Geist_Mono({
+//   variable: "--font-geist-mono",
+//   subsets: ["latin"]
+// });
 
 export const metadata = {
   title: "Create Next App",
@@ -20,10 +22,19 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <SocketProvider>
-          <div className="max-w-md mx-auto py-8 px-2">{children}</div>
-        </SocketProvider>
+      <body
+        className={[
+          `min-h-screen bg-[url('/pixel-gradient-1200.jpg')] bg-cover bg-center bg-no-repeat bg-black`,
+          `text-white ${jersey15.className} antialiased`
+        ]
+          .join(" ")
+          .trim()}
+      >
+        <div className="w-full min-h-screen bg-black/75">
+          <SocketProvider>
+            <div className="max-w-md mx-auto py-8 px-2">{children}</div>
+          </SocketProvider>
+        </div>
       </body>
     </html>
   );

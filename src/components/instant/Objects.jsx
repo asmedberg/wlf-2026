@@ -1,7 +1,9 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useSocket } from "@/lib/SocketProvider";
 
 export default function ObjectGrid() {
+  const router = useRouter();
   const { objects, isConnected, triggerObject } = useSocket();
 
   const handleTriggerObject = async objectId => {
@@ -9,6 +11,7 @@ export default function ObjectGrid() {
     if (!result.success) {
       alert(result.error);
     }
+    router.replace("/thank-you");
   };
 
   return (

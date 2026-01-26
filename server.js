@@ -95,7 +95,7 @@ app.prepare().then(() => {
     for (const [objectId, state] of Object.entries(objectState)) {
       availability[objectId] = {
         running: state.running,
-        available: !state.occupied && state.touchDesignerConnected
+        available: !state.running && state.touchDesignerConnected
       };
     }
     return availability;

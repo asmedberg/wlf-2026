@@ -8,7 +8,7 @@ import NameForm from "./NameForm";
 import QueueView from "./QueueView";
 
 export default function AIExperience() {
-  const { getSocket } = useSocket();
+  const { getSocket, isConnected } = useSocket();
 
   // Multi-step state
   const [step, setStep] = useState("questions"); // 'questions' | 'name' | 'queue'
@@ -98,28 +98,32 @@ export default function AIExperience() {
   }
 
   return (
-    <div>
-      <div>
-        {step === "questions" && (
-          <QuestionForm
-            answers={answers}
-            onAnswerChange={handleAnswerChange}
-            onSubmit={handleQuestionsSubmit}
-            isSubmitting={isSubmittingQuestions}
-            allQuestionsAnswered={allQuestionsAnswered}
-          />
-        )}
+    <div className="p-8">
+      {!isConnected && (
+        <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
+          Connecting to server...
+        </div>
+      )}
 
-        {step === "name" && (
-          <NameForm
-            name={name}
-            onNameChange={handleNameChange}
-            onSubmit={handleNameSubmit}
-            isSubmitting={isSubmittingName}
-            error={nameError}
-          />
-        )}
-      </div>
+      {step === "questions" && (
+        <QuestionForm
+          answers={answers}
+          onAnswerChange={handleAnswerChange}
+          onSubmit={handleQuestionsSubmit}
+          isSubmitting={isSubmittingQuestions}
+          allQuestionsAnswered={allQuestionsAnswered}
+        />
+      )}
+
+      {step === "name" && (
+        <NameForm
+          name={name}
+          onNameChange={handleNameChange}
+          onSubmit={handleNameSubmit}
+          isSubmitting={isSubmittingName}
+          error={nameError}
+        />
+      )}
     </div>
   );
 }

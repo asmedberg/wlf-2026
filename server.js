@@ -2,7 +2,6 @@ import { createServer } from "http";
 import next from "next";
 import { Server } from "socket.io";
 
-// const hostname = "localhost";
 const port = parseInt(process.env.HOST_PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
@@ -14,20 +13,18 @@ const userSubmissions = new Map(); // socketId -> submissionId
 let submissionCounter = 0;
 
 // Configuration
-const AVERAGE_PROCESSING_TIME_MS = 120000; // 2 minutes per submission (adjust based on your needs)
+const AVERAGE_PROCESSING_TIME_MS = 30000; // 30 seconds per submission (adjust based on your needs)
 // IMPORTANT: Update this value based on how long TouchDesigner typically takes to process each submission
 // This is used to calculate estimated wait times for users in the queue
 
 // Object state management
 const TOTAL_OBJECTS = 10;
 const objectState = {};
-const objects = new Map();
 
 // Initialize objects
 for (let i = 1; i <= TOTAL_OBJECTS; i++) {
   objectState[`object${i}`] = {
-    occupied: false,
-    userId: null,
+    running: false,
     touchDesignerConnected: false
   };
 }
@@ -97,7 +94,7 @@ app.prepare().then(() => {
     const availability = {};
     for (const [objectId, state] of Object.entries(objectState)) {
       availability[objectId] = {
-        occupied: state.occupied,
+        running: state.running,
         available: !state.occupied && state.touchDesignerConnected
       };
     }
@@ -120,10 +117,9 @@ app.prepare().then(() => {
       console.log("TouchDesigner registered:", socket.id);
       socket.data.isTouchDesigner = true;
 
-      // Join all objects
+      // Mark all objects as TouchDesigner connected
       for (let i = 1; i <= TOTAL_OBJECTS; i++) {
         const objectId = `object${i}`;
-        socket.join(objectId);
         objectState[objectId].touchDesignerConnected = true;
       }
 
@@ -140,41 +136,33 @@ app.prepare().then(() => {
       socket.emit("object-availability", getObjectAvailability());
     });
 
-    // Handle user attempting to join an object
-    socket.on("join-object", (objectId, callback) => {
+    // Handle user clicking a object button
+    socket.on("trigger-object", (objectId, callback) => {
       // Validate object exists
       if (!objectState[objectId]) {
-        return callback({ success: false, error: "Object does not exist" });
+        return callback({ seccess: false, error: "Object does not exist" });
       }
 
-      // Check if user is already in an object
-      if (objects.has(socket.id)) {
-        return callback({ success: false, error: "You are already in an object" });
+      // Check if object is already running
+      if (objectState[objectId].running) {
+        return callback({ success: false, error: "Object is already running" });
       }
 
-      // Check if object is available
-      if (objectState[objectId].occupied) {
-        return callback({ success: false, error: "Object is occupied" });
-      }
-
-      // Check if TouchDesigner is connected to this object
+      // Check if TouchDesigner is connected
       if (!objectState[objectId].touchDesignerConnected) {
-        return callback({ success: false, error: "Object is not ready" });
+        return callback({ success: false, error: "TouchDesigner not connected" });
       }
 
-      // Join the object
-      socket.join(objectId);
-      objectState[objectId].occupied = true;
-      objectState[objectId].userId = socket.id;
-      objects.set(socket.id, objectId);
+      // Set object to running
+      objectState[objectId].running = true;
 
-      console.log(`User ${socket.id} joined ${objectId}`);
+      console.log(`User ${socket.id} triggered ${objectId}`);
 
       // Notify the user
       callback({ success: true, objectId });
 
-      // Notify TouchDesigner about new user in object
-      io.to(objectId).emit("user-joined", {
+      //Notify TouchDesigner to start the object
+      io.emit("object-triggered", {
         objectId,
         userId: socket.id
       });
@@ -183,130 +171,28 @@ app.prepare().then(() => {
       broadcastObjectAvailability();
     });
 
-    // Handle user leaving a object
-    socket.on("leave-object", callback => {
-      const objectId = objects.get(socket.id);
-
-      if (!objectId) {
-        return callback && callback({ success: false, error: "Not in an object" });
-      }
-
-      // Leave the object
-      socket.leave(objectId);
-      objectState[objectId].occupied = false;
-      objectState[objectId].userId = null;
-      objects.delete(socket.id);
-
-      console.log(`User ${socket.id} left ${objectId}`);
-
-      // Notify the user
-      callback && callback({ success: true });
-
-      // Notify TouchDesigner about user leaving
-      io.to(objectId).emit("user-left", {
-        objectId,
-        userId: socket.id
-      });
-
-      // Broadcast updated availability
-      broadcastObjectAvailability();
-    });
-
-    // Handle messages from user to their object (including TouchDesigner)
-    socket.on("user-message", () => {
-      const objectId = objects.get(socket.id);
-
-      if (!objectId) {
-        return socket.emit("error", { message: "Not in an object" });
-      }
-
-      console.log("Message sent from user " + socket.id);
-
-      // Broadcast to everyone in the object except sender
-      socket.to(objectId).emit("user-message", {
-        objectId,
-        userId: socket.id
-      });
-    });
-
-    // Handle TouchDesigner object initiating and sending message to user
-    socket.on("object-message", objectId => {
-      // Verify this is TouchDesigner
-      if (!socket.data.isTouchDesigner) {
-        return socket.emit("error", { message: "Unauthhorized" });
-      }
-
-      // Verify object exists
-      if (!objectState[objectId]) {
-        return socket.emit("error", { message: "Object does not exist" });
-      }
-
-      const userId = objectState[objectId].userId;
-
-      // Check if there's a user in the object
-      if (!userId || !objectState[objectId].occupied) {
-        return socket.emit("error", { message: "No user in object" });
-      }
-
-      // Get the user's socket
-      const userSocket = io.sockets.sockets.get(userId);
-
-      if (userSocket) {
-        console.log(`TouchDesigner ${objectId} started running by ${userId}`);
-
-        // Notify the user they were removed (task completed)
-        userSocket.emit("object-running", {
-          message: "Running"
-        });
-      }
-    });
-
-    // Handle TouchDesigner completing a task and removing user from object
-    socket.on("complete-and-remove-user", objectId => {
+    // Handle TouchDesigner signaling object has stopped
+    socket.on("object-stopped", objectId => {
       // Verify this is TouchDesigner
       if (!socket.data.isTouchDesigner) {
         return socket.emit("error", { message: "Unauthorized" });
       }
 
-      // Verify object exists
+      // Validate object exists
       if (!objectState[objectId]) {
         return socket.emit("error", { message: "Object does not exist" });
       }
 
-      const userId = objectState[objectId].userId;
+      // Set object to not running
+      objectState[objectId].running = false;
 
-      // Check if there's a user in the object
-      if (!userId || !objectState[objectId].occupied) {
-        return socket.emit("error", { message: "No user in object" });
-      }
+      console.log(`TouchDesigner stopped ${objectId}`);
 
-      // Get the user's socket
-      const userSocket = io.sockets.sockets.get(userId);
+      // Notify TouchDesigner of successful update
+      socket.emit("object-stopped-confirmed", { objectId });
 
-      if (userSocket) {
-        // Remove user from object
-        userSocket.leave(objectId);
-        objectState[objectId].occupied = false;
-        objectState[objectId].userId = null;
-        objects.delete(userId);
-
-        console.log(`TouchDesigner removed user ${userId} from ${objectId}`);
-
-        // Notify the user they were removed (task completed)
-        userSocket.emit("removed-from-object", {
-          objectId,
-          reason: "task-completed"
-        });
-
-        // Notify TouchDesigner of successful removal
-        socket.emit("user-removed-success", {
-          objectId,
-          userId
-        });
-
-        // Broadcast updated availability
-        broadcastObjectAvailability();
-      }
+      // Broadcast updated availability
+      broadcastObjectAvailability();
     });
 
     /*******************************
@@ -480,8 +366,6 @@ app.prepare().then(() => {
 
     socket.on("disconnect", reason => {
       console.log("a user disconnected", socket.id, reason);
-      // delete user from map using user id
-      // connectedUserMap.delete(connectedUserId);
 
       // If TouchDesigner disconnected
       if (socket.data.isTouchDesigner) {
@@ -490,26 +374,11 @@ app.prepare().then(() => {
         // Mark all objects as TouchDesigner disconnected
         for (const objectId of Object.keys(objectState)) {
           objectState[objectId].touchDesignerConnected = false;
+          objectState[objectId].running = false;
         }
 
         broadcastObjectAvailability();
         return;
-      }
-
-      // If regular user disconnected, clean up their object
-      const objectId = objects.get(socket.id);
-      if (objectId) {
-        objectState[objectId].occupied = false;
-        objectState[objectId].userId = null;
-        objects.delete(socket.id);
-
-        // Notify TouchDesigner
-        io.to(objectId).emit("user-left", {
-          objectId,
-          userId: socket.id
-        });
-
-        broadcastObjectAvailability();
       }
 
       const submissionId = userSubmissions.get(socket.id);

@@ -1,5 +1,4 @@
 import { questions } from "@/lib/promptQuestions";
-import SubmitButton from "../ui/SubmitButton";
 
 export default function QuestionForm({ answers, onAnswerChange, onSubmit, isSubmitting, allQuestionsAnswered }) {
   return (

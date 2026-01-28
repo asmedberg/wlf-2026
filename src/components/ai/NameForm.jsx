@@ -1,5 +1,3 @@
-import SubmitButton from "../ui/SubmitButton";
-
 export default function NameForm({ name, onNameChange, onSubmit, isSubmitting, error }) {
   // Validate format: FIRSTNAME L (all caps, space, single letter)
   const isValidFormat = /^[A-Z]+\s[A-Z]$/.test(name);

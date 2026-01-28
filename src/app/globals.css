@@ -7,6 +7,14 @@
   --color-stop-4: var(--color-yellow-200);
 }
 
+@utility text-shadow-light {
+  text-shadow: 1px 1px 0 black;
+}
+
+@utility text-shadow-med {
+  text-shadow: 2px 2px 0 black;
+}
+
 @utility gradient-background {
   background: linear-gradient(
     90deg,

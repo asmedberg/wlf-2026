@@ -1,9 +1,10 @@
+import PageHeading from "@/components/ui/PageHeading";
 import Experience from "@/components/ai/Experience";
 
 export default function Page() {
   return (
     <>
-      <h1 className="mb-8 text-2xl text-center font-bold uppercase">AI Experience</h1>
+      <PageHeading>AI Experience</PageHeading>
       <Experience />
     </>
   );

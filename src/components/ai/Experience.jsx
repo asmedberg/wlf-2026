@@ -98,7 +98,7 @@ export default function AIExperience() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4">
       {!isConnected && (
         <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
           Connecting to server...

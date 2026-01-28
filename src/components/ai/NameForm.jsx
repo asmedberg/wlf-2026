@@ -21,9 +21,9 @@ export default function NameForm({ name, onNameChange, onSubmit, isSubmitting, e
         {error && <p className="text-sm text-red-600 font-semibold">{error}</p>}
       </div>
 
-      <SubmitButton disabled={!isValidFormat || isSubmitting}>
-        {isSubmitting ? "Submitting..." : !isValidFormat ? "Enter Name" : "Submit"}
-      </SubmitButton>
+      <button type="submit" disabled={!isValidFormat || isSubmitting} className="not-disabled:gradient-border">
+        {isSubmitting ? "Submitting..." : !isValidFormat ? "Enter Name" : "Submit Name"}
+      </button>
     </form>
   );
 }

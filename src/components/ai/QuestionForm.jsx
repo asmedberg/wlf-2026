@@ -26,9 +26,9 @@ export default function QuestionForm({ answers, onAnswerChange, onSubmit, isSubm
           </div>
         ))}
 
-        <SubmitButton disabled={!allQuestionsAnswered || isSubmitting}>
+        <button type="submit" disabled={!allQuestionsAnswered || isSubmitting} className="not-disabled:gradient-border">
           {isSubmitting ? "Submitting..." : !allQuestionsAnswered ? "Answer Questions" : "Continue"}
-        </SubmitButton>
+        </button>
       </form>
     </>
   );

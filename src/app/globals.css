@@ -1,9 +1,50 @@
 @import "tailwindcss";
 
-@utility gradient-border {
+@theme {
+  --color-stop-1: var(--color-blue-400);
+  --color-stop-2: var(--color-fuchsia-500);
+  --color-stop-3: var(--color-red-600);
+  --color-stop-4: var(--color-yellow-200);
+}
+
+@utility gradient-background {
+  background: linear-gradient(
+    90deg,
+    var(--color-stop-1),
+    var(--color-stop-2),
+    var(--color-stop-3),
+    var(--color-stop-4)
+  );
+}
+
+@utility gradient-border-bottom {
   --borderWidth: 4px;
   position: relative;
-  background: #4033f7;
+  background: var(--color-stop-1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--borderWidth));
+    background: linear-gradient(
+      90deg,
+      var(--color-stop-1),
+      var(--color-stop-2),
+      var(--color-stop-3),
+      var(--color-stop-4)
+    );
+    background-size: 100%;
+  }
+}
+
+@utility gradient-border {
+  --borderWidth: 2px;
+  position: relative;
+  background: var(--color-stop-1);
 
   &::before,
   &::after {
@@ -12,12 +53,12 @@
     z-index: -1;
     background: linear-gradient(
       60deg,
-      var(--color-blue-400),
-      var(--color-fuchsia-500),
-      var(--color-red-600),
-      var(--color-yellow-200)
+      var(--color-stop-1),
+      var(--color-stop-2),
+      var(--color-stop-3),
+      var(--color-stop-4)
     );
-    animation: animatedgradient 8s linear alternate infinite;
+    animation: animatedgradient 8s ease-in-out alternate infinite;
     background-size: 400%;
   }
 
@@ -29,7 +70,7 @@
   }
 
   &::after {
-    inset: -10px;
+    inset: -4px;
     filter: blur(6px);
   }
 }
@@ -38,13 +79,10 @@
   0% {
     background-position: 0% 50%;
   }
-  100% {
-    background-position: 100% 50%;
-  }
-  /* 50% {
+  50% {
     background-position: 100% 50%;
   }
   100% {
     background-position: 0% 50%;
-  } */
+  }
 }

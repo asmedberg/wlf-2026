@@ -124,19 +124,12 @@ export default function QueueView({ submissionId, name }) {
   if (notInQueue) {
     return (
       <div>
-        <h1 className="text-3xl font-bold mb-6 text-center">Session Ended</h1>
+        <h3 className="mb-6 text-center text-shadow-med">Session Ended</h3>
 
         <div className="text-center mb-6">
           <div className="text-6xl mb-4">⏱️</div>
-          <p className="text-gray-600 mb-4">Your submission is no longer in the queue.</p>
+          <p className="text-gray-300 mb-4">Your submission is no longer in the queue.</p>
         </div>
-
-        <button
-          onClick={() => setShowThankYou(true)}
-          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg"
-        >
-          End Session
-        </button>
       </div>
     );
   }
@@ -145,37 +138,37 @@ export default function QueueView({ submissionId, name }) {
   return (
     <div>
       <>
-        <h2 className="text-xl font-bold mb-2">Hello, {name}!</h2>
-        <p className="text-gray-600 mb-8 text-sm">ID: {submissionId?.slice(0, 16)}...</p>
+        <h3 className="mb-2 text-shadow-med">Hello, {name}!</h3>
+        <p className="text-gray-300 mb-8">ID: {submissionId?.slice(0, 16)}...</p>
 
-        <div className={`border-2 rounded-lg p-6 mb-6 ${getStatusColor()}`}>
+        <div className={`border-2 p-6 mb-6 ${getStatusColor()}`}>
           <div className="text-center">
-            <div className="text-4xl font-bold mb-2">{status === "waiting" && position ? `#${position}` : ""}</div>
-            <div className="text-xl font-semibold">{getStatusMessage()}</div>
+            <div className="text-4xl mb-2">{status === "waiting" && position ? `#${position}` : ""}</div>
+            <div className="text-xl">{getStatusMessage()}</div>
           </div>
         </div>
       </>
 
       {status === "waiting" && (
-        <div className="text-center text-gray-600 space-y-4">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="text-sm text-blue-600 font-semibold mb-1">Estimated Wait Time</div>
-            <div className="text-2xl font-bold text-blue-800">{formatWaitTime(estimatedWaitTime)}</div>
+        <div className="text-center text-gray-300 space-y-4">
+          <div className="bg-blue-50 border border-blue-200 p-4">
+            <div className="text-blue-600 mb-1">Estimated Wait Time</div>
+            <div className="text-2xl text-blue-800">{formatWaitTime(estimatedWaitTime)}</div>
           </div>
 
-          <p className="text-sm">Please wait while we process submissions...</p>
+          <p>Please wait while we process submissions...</p>
           <div className="mt-4">
             <div className="animate-pulse inline-block text-2xl">⏳</div>
           </div>
 
-          <p className="text-xs text-gray-400 mt-4">Updates every 10 seconds</p>
+          <p className="text-gray-300 mt-4">Updates every 10 seconds</p>
         </div>
       )}
 
       {status === "processing" && (
-        <div className="text-center text-gray-600">
+        <div className="text-center text-gray-300">
           <p className="mb-2">Your experience is being generated...</p>
-          <p className="text-sm text-gray-500 mb-4">This won&apos;t take long!</p>
+          <p className="text-gray-300 mb-4">This won&apos;t take long!</p>
           <div className="mt-4">
             <div className="animate-spin inline-block text-4xl">⚙️</div>
           </div>
@@ -183,9 +176,9 @@ export default function QueueView({ submissionId, name }) {
       )}
 
       {status === "displaying" && (
-        <div className="text-center text-gray-600">
+        <div className="text-center text-gray-300">
           <p className="text-lg mb-2">🎬 Your experience is now playing!</p>
-          <p className="text-sm text-gray-500 mb-4">Enjoy the show</p>
+          <p className="text-gray-300 mb-4">Enjoy the show</p>
           <div className="mt-4">
             <div className="animate-pulse inline-block text-4xl">✨</div>
           </div>

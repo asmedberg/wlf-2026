@@ -1,9 +1,50 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-jersey-15);
+@utility gradient-border {
+  --borderWidth: 4px;
+  position: relative;
+  background: #4033f7;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background: linear-gradient(
+      60deg,
+      var(--color-blue-400),
+      var(--color-fuchsia-500),
+      var(--color-red-600),
+      var(--color-yellow-200)
+    );
+    animation: animatedgradient 8s linear alternate infinite;
+    background-size: 400%;
+  }
+
+  &::before {
+    top: calc(-1 * var(--borderWidth));
+    left: calc(-1 * var(--borderWidth));
+    height: calc(100% + var(--borderWidth) * 2);
+    width: calc(100% + var(--borderWidth) * 2);
+  }
+
+  &::after {
+    inset: -10px;
+    filter: blur(6px);
+  }
 }
 
-/* body {
-  font-family: Arial, Helvetica, sans-serif;
-} */
+@keyframes animatedgradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+  /* 50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  } */
+}

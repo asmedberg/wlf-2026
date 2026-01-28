@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
           .join(" ")
           .trim()}
       >
-        <div className="w-full min-h-screen bg-black/75">
+        <div className="w-full min-h-screen bg-black/60">
           <SocketProvider>
             <div className="max-w-md mx-auto py-8 px-2">{children}</div>
           </SocketProvider>

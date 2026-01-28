@@ -5,7 +5,7 @@ export default function NameForm({ name, onNameChange, onSubmit, isSubmitting, e
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
-        <label className="block text-lg font-semibold">Name (First name and last initial)</label>
+        <label className="block text-lg font-semibold">Name (first name and last initial)</label>
         <input
           type="text"
           value={name}

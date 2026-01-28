@@ -24,11 +24,9 @@ export default function RootLayout({ children }) {
       >
         <SocketProvider>
           <header className="p-2 bg-black gradient-border-bottom">
-            <h1 className="text-4xl text-center text-shadow-2xs text-shadow-white tracking-widest uppercase">
-              Pixel Drift
-            </h1>
+            <h1 className="text-center">Pixel Drift</h1>
           </header>
-          <main className="relative z-10 max-w-md mx-auto py-8 px-2">{children}</main>
+          <main className="relative z-10 max-w-md mx-auto p-6">{children}</main>
           <div className="fixed inset-0 w-screen min-h-screen gradient-background opacity-30 -z-10" />
           <div className="fixed inset-0 w-screen min-h-screen bg-black/50 -z-10" />
         </SocketProvider>

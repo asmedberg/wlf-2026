@@ -86,7 +86,7 @@ export default function QueueView({ submissionId, name }) {
   // Handle navigation when thank you is shown
   useEffect(() => {
     if (showThankYou) {
-      router.push("/thank-you");
+      router.replace("/thank-you");
     }
   }, [showThankYou, router]);
 

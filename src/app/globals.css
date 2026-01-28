@@ -5,6 +5,33 @@
   --color-stop-2: var(--color-fuchsia-500);
   --color-stop-3: var(--color-red-600);
   --color-stop-4: var(--color-yellow-200);
+
+  --light-shadow: 2px 2px 0 black;
+}
+
+@layer base {
+  label {
+    display: block;
+    font-size: var(--text-xl);
+    text-wrap: pretty;
+    line-height: 1;
+    text-shadow: var(--light-shadow);
+  }
+
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+    border: 1px solid var(--color-gray-300);
+    background: rgba(0, 0, 0, 0.6);
+    font-size: var(--text-lg);
+    appearance: none;
+
+    &:focus {
+      border-color: transparent;
+      box-shadow: 1px solid var(--color-stop-1);
+    }
+  }
 }
 
 @utility text-shadow-light {

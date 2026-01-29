@@ -99,7 +99,7 @@ export default function AIExperience() {
   }
 
   return (
-    <div>
+    <>
       {!isConnected && <Connecting />}
 
       {step === "questions" && (
@@ -121,6 +121,6 @@ export default function AIExperience() {
           error={nameError}
         />
       )}
-    </div>
+    </>
   );
 }

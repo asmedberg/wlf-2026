@@ -12,7 +12,7 @@ export default function ObjectGrid() {
     if (!result.success) {
       alert(result.error);
     }
-    router.replace("/thank-you");
+    // router.replace("/thank-you");
   };
 
   return (
@@ -26,16 +26,22 @@ export default function ObjectGrid() {
             onClick={() => state.available && handleTriggerObject(objectId)}
             disabled={!state.available}
             className={`
-              p-6 rounded-lg text-center font-semibold transition-all
+              aspect-video flex flex-col items-center justify-center leading-none
               ${
-                state.available
-                  ? "bg-green-500 hover:bg-green-600 text-white cursor-pointer"
-                  : "bg-gray-300 text-gray-600 cursor-not-allowed"
+                state.available || state.running
+                  ? "bg-black/85 text-center text-xl gradient-border text-white cursor-pointer"
+                  : "border-2 border-gray-800 bg-linear-to-b from-gray-950 to-gray-800 text-white opacity-70 cursor-not-allowed"
               }
             `}
           >
-            <div className="text-2xl mb-2">{objectId.replace("object", "Object ")}</div>
-            <div className="text-sm">{state.running ? "Running" : state.available ? "Available" : "Unavailable"}</div>
+            {state.available || state.running ? (
+              <>
+                <div className="text-2xl">{objectId.replace("object", "Object ")}</div>
+                <div className="text-md">{state.running ? "Running" : "Ready"}</div>
+              </>
+            ) : (
+              <div>Offline</div>
+            )}
           </button>
         ))}
       </div>

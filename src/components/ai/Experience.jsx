@@ -6,6 +6,7 @@ import { validateName } from "@/lib/profanityFilter";
 import QuestionForm from "./QuestionForm";
 import NameForm from "./NameForm";
 import QueueView from "./QueueView";
+import Connecting from "../Connecting";
 
 export default function AIExperience() {
   const { getSocket, isConnected } = useSocket();
@@ -99,11 +100,7 @@ export default function AIExperience() {
 
   return (
     <div>
-      {!isConnected && (
-        <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
-          Connecting to server...
-        </div>
-      )}
+      {!isConnected && <Connecting />}
 
       {step === "questions" && (
         <QuestionForm

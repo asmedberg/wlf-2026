@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useSocket } from "@/lib/SocketProvider";
+import Connecting from "../Connecting";
 
 export default function ObjectGrid() {
   const router = useRouter();
@@ -15,14 +16,10 @@ export default function ObjectGrid() {
   };
 
   return (
-    <div className="p-8">
-      {!isConnected && (
-        <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
-          Connecting to server...
-        </div>
-      )}
+    <>
+      {!isConnected && <Connecting />}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 py-4">
         {Object.entries(objects).map(([objectId, state]) => (
           <button
             key={objectId}
@@ -42,6 +39,6 @@ export default function ObjectGrid() {
           </button>
         ))}
       </div>
-    </div>
+    </>
   );
 }

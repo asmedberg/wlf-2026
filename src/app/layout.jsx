@@ -10,7 +10,14 @@ const jersey15 = Jersey_15({
 
 export const metadata = {
   title: "Pixel Drift",
-  description: "A live interactive experience presented by For Good & Company"
+  description: "A live interactive experience presented by For Good & Company",
+  robots: {
+    index: false,
+    follow: false
+  },
+  icons: {
+    icon: "/favicon.svg"
+  }
 };
 
 export default function RootLayout({ children }) {

@@ -145,6 +145,17 @@
   }
 }
 
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility animate-conic-spin {
+  background: conic-gradient(from var(--angle), rgba(200, 200, 200, 0.25), transparent);
+  animation: conic-spin 2s linear infinite;
+}
+
 @keyframes animatedgradient {
   0% {
     background-position: 0% 50%;
@@ -154,5 +165,14 @@
   }
   100% {
     background-position: 0% 50%;
+  }
+}
+
+@keyframes conic-spin {
+  from {
+    --angle: 0deg;
+  }
+  to {
+    --angle: 359deg;
   }
 }

@@ -12,7 +12,7 @@ export default function ObjectGrid() {
     if (!result.success) {
       alert(result.error);
     }
-    // router.replace("/thank-you");
+    router.replace("/thank-you");
   };
 
   return (
@@ -26,11 +26,13 @@ export default function ObjectGrid() {
             onClick={() => state.available && handleTriggerObject(objectId)}
             disabled={!state.available}
             className={`
-              aspect-video flex flex-col items-center justify-center leading-none
+              aspect-video flex flex-col items-center justify-center border-2 bg-black/85 text-white leading-none gradient-border
               ${
-                state.available || state.running
-                  ? "bg-black/85 text-center text-xl gradient-border text-white cursor-pointer"
-                  : "border-2 border-gray-800 bg-linear-to-b from-gray-950 to-gray-800 text-white opacity-70 cursor-not-allowed"
+                state.available
+                  ? "border-transparent text-center text-xl cursor-pointer"
+                  : state.running
+                    ? "animate-conic-spin border-transparent cursor-not-allowed"
+                    : "border-gray-800 bg-linear-to-b from-gray-950 to-gray-800 opacity-70 cursor-not-allowed"
               }
             `}
           >

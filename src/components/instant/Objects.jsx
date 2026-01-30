@@ -26,13 +26,13 @@ export default function ObjectGrid() {
             onClick={() => state.available && handleTriggerObject(objectId)}
             disabled={!state.available}
             className={`
-              aspect-video flex flex-col items-center justify-center border-2 bg-black/85 text-white leading-none gradient-border
+              aspect-video flex flex-col items-center justify-center border-2 bg-black/85 text-white leading-none
               ${
                 state.available
-                  ? "border-transparent text-center text-xl cursor-pointer"
+                  ? "border-transparent text-center text-xl gradient-border cursor-pointer"
                   : state.running
-                    ? "animate-conic-spin border-transparent cursor-not-allowed"
-                    : "border-gray-800 bg-linear-to-b from-gray-950 to-gray-800 opacity-70 cursor-not-allowed"
+                    ? "animate-conic-spin border-transparent gradient-border cursor-not-allowed"
+                    : "border-gray-800 bg-linear-to-b from-gray-950/85 to-gray-800/85 cursor-not-allowed"
               }
             `}
           >

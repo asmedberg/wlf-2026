@@ -52,7 +52,7 @@ export function LocationProvider({ children }) {
         }
       },
       error => {
-        console.error("Geolocation error:", error);
+        console.log("Geolocation denied or unavailable:", error);
         setLocationStatus("denied");
       },
       {

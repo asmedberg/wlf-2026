@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { createContext, useState, useContext, useCallback } from "react";
 
 const LocationContext = createContext({
@@ -52,20 +53,24 @@ export function LocationProvider({ children }) {
         }
       },
       error => {
-        console.log("Geolocation denied or unavailable:", error);
         setLocationStatus("denied");
       },
       {
         enableHighAccuracy: true,
-        timeout: 60000, // user has 1 minute (60000 ms) to allow
-        maximumAge: 300000 // cache the position for 5 minutes
+        timeout: 30000,
+        maximumAge: 300000
       }
     );
   }, []);
 
-  if (locationStatus === "checking" && typeof window !== "undefined") {
-    checkLocation();
-  }
+  useEffect(() => {
+    // Wrap in setTimeout to make it async
+    const timer = setTimeout(() => {
+      checkLocation();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [checkLocation]);
 
   const isInPortland = locationStatus === "allowed";
 

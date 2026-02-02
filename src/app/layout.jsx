@@ -1,4 +1,5 @@
 import { SocketProvider } from "@/lib/SocketProvider";
+import { LocationProvider } from "@/lib/LocationProvider";
 import { Jersey_15 } from "next/font/google";
 import "./globals.css";
 
@@ -29,14 +30,16 @@ export default function RootLayout({ children }) {
           `text-white ${jersey15.className} antialiased`
         ].join(" ")}
       >
-        <SocketProvider>
-          <header className="p-2 bg-black gradient-border-bottom">
-            <h1 className="text-center">Pixel Drift</h1>
-          </header>
-          <main className="relative z-10 max-w-md mx-auto p-6">{children}</main>
-          <div className="fixed inset-0 w-screen min-h-screen gradient-background opacity-30 -z-10" />
-          <div className="fixed inset-0 w-screen min-h-screen bg-black/50 -z-10" />
-        </SocketProvider>
+        <LocationProvider>
+          <SocketProvider>
+            <header className="p-2 bg-black gradient-border-bottom">
+              <h1 className="text-center">Pixel Drift</h1>
+            </header>
+            <main className="relative z-10 max-w-md mx-auto p-6">{children}</main>
+            <div className="fixed inset-0 w-screen min-h-screen gradient-background opacity-30 -z-10" />
+            <div className="fixed inset-0 w-screen min-h-screen bg-black/50 -z-10" />
+          </SocketProvider>
+        </LocationProvider>
       </body>
     </html>
   );

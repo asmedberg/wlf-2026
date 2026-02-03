@@ -20,7 +20,7 @@ export default function ObjectGrid() {
     <>
       {!isConnected && <Connecting />}
 
-      <div className="grid grid-cols-2 gap-4 py-4">
+      <div className="grid grid-cols-2 gap-2 py-4">
         {Object.entries(objects).map(([objectId, state]) => (
           <button
             key={objectId}
@@ -37,7 +37,7 @@ export default function ObjectGrid() {
               }
             `}
           >
-            <div className="aspect-4/3">
+            <div className="aspect-square">
               <Image
                 src={`/${objectId}.jpg`}
                 alt={objectId.replace("object", "Object ")}

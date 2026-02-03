@@ -13,7 +13,7 @@ const userSubmissions = new Map(); // socketId -> submissionId
 let submissionCounter = 0;
 
 // Configuration
-const AVERAGE_PROCESSING_TIME_MS = 30000; // 30 seconds per submission (adjust based on your needs)
+const AVERAGE_PLAYING_TIME_MS = 31000; // 31 seconds per submission (adjust based on your needs)
 // IMPORTANT: Update this value based on how long TouchDesigner typically takes to process each submission
 // This is used to calculate estimated wait times for users in the queue
 
@@ -66,7 +66,7 @@ app.prepare().then(() => {
 
     // Calculate based on people ahead in queue
     const peopleAhead = position - 1;
-    const estimatedMs = peopleAhead * AVERAGE_PROCESSING_TIME_MS;
+    const estimatedMs = peopleAhead * AVERAGE_PLAYING_TIME_MS;
 
     return Math.ceil(estimatedMs / 1000); // Return in seconds
   }
@@ -300,7 +300,7 @@ app.prepare().then(() => {
         return socket.emit("error", { message: "Unauthorized" });
       }
 
-      const { submissionId, status } = data; // status: 'waiting', 'processing', 'completed'
+      const { submissionId, status } = data; // status: 'waiting', 'displaying', 'completed'
 
       const submission = submissions.get(submissionId);
       if (!submission) {
@@ -327,7 +327,7 @@ app.prepare().then(() => {
       }
 
       // If status changed to processing or completed, update queue for waiting users
-      if (status === "processing" || status === "completed") {
+      if (status === "displaying" || status === "completed") {
         broadcastQueueUpdates();
       }
 

@@ -6,7 +6,7 @@ import { useSocket } from "@/lib/SocketProvider";
 export default function QueueView({ submissionId, name }) {
   const { getSocket } = useSocket();
 
-  const [status, setStatus] = useState("waiting"); //'waiting' | 'processing' | 'displaying' | 'completed'
+  const [status, setStatus] = useState("waiting"); //'waiting' | 'displaying' | 'completed'
   const [position, setPosition] = useState(null);
   const [estimatedWaitTime, setEstimatedWaitTime] = useState(null);
   const [notInQueue, setNotInQueue] = useState(false);
@@ -49,8 +49,8 @@ export default function QueueView({ submissionId, name }) {
 
     fetchStatus();
 
-    // Poll for updates every 10 seconds
-    const interval = setInterval(fetchStatus, 10000);
+    // Poll for updates every 5 seconds
+    const interval = setInterval(fetchStatus, 5000);
 
     // Listen for real-time status updates
     const handleStatusUpdate = data => {
@@ -94,8 +94,6 @@ export default function QueueView({ submissionId, name }) {
     switch (status) {
       case "waiting":
         return position ? `You are #${position} in queue` : "Waiting in queue...";
-      case "processing":
-        return "Your submission is being processed...";
       case "displaying":
         return "Your experience is now playing!";
       case "completed":
@@ -109,8 +107,6 @@ export default function QueueView({ submissionId, name }) {
     switch (status) {
       case "waiting":
         return "bg-yellow-100 border-yellow-400 text-yellow-800";
-      case "processing":
-        return "bg-blue-100 border-blue-400 text-blue-800";
       case "displaying":
         return "bg-purple-100 border-purple-400 text-purple-800";
       case "completed":
@@ -162,16 +158,6 @@ export default function QueueView({ submissionId, name }) {
           </div>
 
           <p className="text-gray-300 mt-4">Updates every 10 seconds</p>
-        </div>
-      )}
-
-      {status === "processing" && (
-        <div className="text-center text-gray-300">
-          <p className="mb-2">Your experience is being generated...</p>
-          <p className="text-gray-300 mb-4">This won&apos;t take long!</p>
-          <div className="mt-4">
-            <div className="animate-spin inline-block text-4xl">⚙️</div>
-          </div>
         </div>
       )}
 

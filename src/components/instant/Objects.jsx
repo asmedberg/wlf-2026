@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useSocket } from "@/lib/SocketProvider";
+import Connecting from "../Connecting";
+import Image from "next/image";
 
 export default function ObjectGrid() {
   const router = useRouter();
@@ -15,33 +17,54 @@ export default function ObjectGrid() {
   };
 
   return (
-    <div className="p-8">
-      {!isConnected && (
-        <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
-          Connecting to server...
-        </div>
-      )}
+    <>
+      {!isConnected && <Connecting />}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 py-4">
         {Object.entries(objects).map(([objectId, state]) => (
           <button
             key={objectId}
             onClick={() => state.available && handleTriggerObject(objectId)}
             disabled={!state.available}
             className={`
-              p-6 rounded-lg text-center font-semibold transition-all
+              relative p-0 border-2 text-white
               ${
                 state.available
-                  ? "bg-green-500 hover:bg-green-600 text-white cursor-pointer"
-                  : "bg-gray-300 text-gray-600 cursor-not-allowed"
+                  ? "border-transparent text-center text-xl bg-transparent animate-hue-rotation gradient-border cursor-pointer"
+                  : state.running
+                    ? "border-transparent bg-transparent gradient-border cursor-not-allowed"
+                    : "border-gray-800 bg-linear-to-b from-gray-950/85 to-gray-800/85 cursor-not-allowed"
               }
             `}
           >
-            <div className="text-2xl mb-2">{objectId.replace("object", "Object ")}</div>
-            <div className="text-sm">{state.running ? "Running" : state.available ? "Available" : "Unavailable"}</div>
+            <div className="aspect-4/3">
+              <Image
+                src={`/${objectId}.jpg`}
+                alt={objectId.replace("object", "Object ")}
+                objectFit="cover"
+                width="188"
+                height="106"
+                className={`
+                  object-cover w-full h-full saturate-200 opacity-80
+                  ${!state.running && !state.available ? "blur-xs brightness-50 grayscale" : ""}
+                  `}
+              />
+              <div className="absolute inset-0 z-10">
+                <div className="w-full h-full flex flex-col items-center justify-center text-xl text-white/70 tracking-wider leading-none">
+                  {state.available || state.running ? (
+                    <>
+                      <div>{state.running ? "Running" : "Ready"}</div>
+                      {state.running && <div className="absolute inset-0 z-20 animate-conic-spin" />}
+                    </>
+                  ) : (
+                    <div>Offline</div>
+                  )}
+                </div>
+              </div>
+            </div>
           </button>
         ))}
       </div>
-    </div>
+    </>
   );
 }

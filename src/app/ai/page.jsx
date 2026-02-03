@@ -3,7 +3,7 @@ import Experience from "@/components/ai/Experience";
 export default function Page() {
   return (
     <>
-      <h1 className="mb-8 text-2xl text-center font-bold uppercase">AI Experience</h1>
+      <h2 className="mb-2 text-center text-shadow-med">AI Experience</h2>
       <Experience />
     </>
   );

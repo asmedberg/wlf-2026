@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
-:root {
-  --background: #000;
-  --foreground: #ededed;
+@theme {
+  --color-stop-1: var(--color-blue-400);
+  --color-stop-2: var(--color-fuchsia-500);
+  --color-stop-3: var(--color-red-600);
+  --color-stop-4: var(--color-yellow-200);
+
+  --light-shadow: 2px 2px 0 black;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-/* @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    line-height: 1;
+    text-transform: uppercase;
   }
-} */
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  h1 {
+    font-size: var(--text-4xl);
+    letter-spacing: var(--tracking-widest);
+  }
+
+  h2 {
+    font-size: var(--text-3xl);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  h3 {
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  label {
+    display: block;
+    font-size: var(--text-xl);
+    text-wrap: pretty;
+    line-height: 1;
+    text-shadow: var(--light-shadow);
+  }
+
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+    border: 1px solid var(--color-gray-300);
+    background: rgba(0, 0, 0, 0.6);
+    font-size: var(--text-lg);
+    appearance: none;
+
+    &:focus {
+      border-color: transparent;
+      box-shadow: 1px solid var(--color-stop-1);
+    }
+  }
+
+  button {
+    width: 100%;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    background: rgba(0, 0, 0, 0.85);
+    font-size: var(--text-lg);
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--color-gray-600);
+      cursor: not-allowed;
+    }
+  }
+}
+
+@utility text-shadow-light {
+  text-shadow: 1px 1px 0 black;
+}
+
+@utility text-shadow-med {
+  text-shadow: 2px 2px 0 black;
+}
+
+@utility gradient-background {
+  background: linear-gradient(
+    90deg,
+    var(--color-stop-1),
+    var(--color-stop-2),
+    var(--color-stop-3),
+    var(--color-stop-4)
+  );
+}
+
+@utility gradient-border-bottom {
+  --borderWidth: 4px;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--borderWidth));
+    background: linear-gradient(
+      90deg,
+      var(--color-stop-1),
+      var(--color-stop-2),
+      var(--color-stop-3),
+      var(--color-stop-4)
+    );
+    background-size: 100%;
+  }
+}
+
+@utility gradient-border {
+  --borderWidth: 2px;
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    background: linear-gradient(
+      60deg,
+      var(--color-stop-1),
+      var(--color-stop-2),
+      var(--color-stop-3),
+      var(--color-stop-4)
+    );
+    animation: animatedgradient 8s ease-in-out alternate infinite;
+    background-size: 400%;
+  }
+
+  &::before {
+    top: calc(-1 * var(--borderWidth));
+    left: calc(-1 * var(--borderWidth));
+    height: calc(100% + var(--borderWidth) * 2);
+    width: calc(100% + var(--borderWidth) * 2);
+  }
+
+  &::after {
+    inset: -4px;
+    filter: blur(6px);
+  }
+}
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility animate-conic-spin {
+  background: conic-gradient(from var(--angle), rgba(200, 200, 200, 0.25), transparent);
+  animation: conic-spin 2s linear infinite;
+}
+
+@utility animate-hue-rotation {
+  filter: hue-rotate(var(--angle));
+  animation: conic-spin 2s linear infinite;
+}
+
+@keyframes animatedgradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes conic-spin {
+  from {
+    --angle: 0deg;
+  }
+  to {
+    --angle: 359deg;
+  }
 }

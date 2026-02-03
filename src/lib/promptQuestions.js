@@ -1,17 +1,26 @@
 export const questions = [
   {
     id: "q1",
-    question: "What is your favorite color?",
-    options: ["Red", "Blue", "Green", "Yellow", "Purple", "Orange"]
+    question: "What environment would you like to see?",
+    options: [
+      "Interstellar",
+      "Corporate",
+      "Mechanical",
+      "Boardgame",
+      "Digital Circuitry",
+      "Metro Cityscape",
+      "Forest",
+      "Fountain"
+    ]
   },
   {
     id: "q2",
-    question: "What is your preferred season?",
-    options: ["Spring", "Summer", "Fall", "Winter", "Rainy", "Dry"]
+    question: "Set the tone for your environment?",
+    options: ["Moody", "Tranquil", "Earthy", "Vibrant", "Neon", "Rainbow"]
   },
   {
     id: "q3",
-    question: "What time of day are you most creative?",
-    options: ["Early Morning", "Morning", "Afternoon", "Evening", "Night", "Late Night"]
+    question: "Finally, choose the style for your environment?",
+    options: ["Organic", "Shiny / Glassy", "Cyberpunk", "Whimsical", "Abstract", "Brutalist"]
   }
 ];

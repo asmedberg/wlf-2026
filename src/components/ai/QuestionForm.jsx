@@ -15,7 +15,7 @@ export default function QuestionForm({ answers, onAnswerChange, onSubmit, isSubm
               onChange={e => onAnswerChange(question.id, e.target.value)}
               required
             >
-              <option value="">Select an answer...</option>
+              <option value="">Select an option &hellip;</option>
               {question.options.map(option => (
                 <option key={option} value={option}>
                   {option}

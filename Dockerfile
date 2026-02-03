@@ -57,9 +57,6 @@ FROM base AS final
 # Use production node environment by default.
 ENV NODE_ENV=production
 
-# Run the application as a non-root user.
-USER node
-
 # Copy package.json so that package manager commands can be used.
 COPY package.json .
 
@@ -68,6 +65,13 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY . ./
 
+# Create cache directory with proper permissions BEFORE switching to node user
+USER root
+RUN mkdir -p .next/cache/images && \
+    chown -R node:node .next/cache
+
+# Now switch to node user
+USER node
 
 # Expose the port that the application listens on.
 EXPOSE 3000

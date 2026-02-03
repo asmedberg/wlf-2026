@@ -106,6 +106,12 @@ app.prepare().then(() => {
     io.emit("object-availability", getObjectAvailability());
   }
 
+  // Check if TouchDesigner is connected
+  function isTouchDesignerConnected() {
+    const tdSockets = Array.from(io.sockets.sockets.values()).filter(s => s.data.isTouchDesigner);
+    return tdSockets.length > 0;
+  }
+
   io.on("connection", socket => {
     console.log("a user connected", socket.id);
 
@@ -134,6 +140,11 @@ app.prepare().then(() => {
     // Handle regular user requesting room list
     socket.on("get-objects", () => {
       socket.emit("object-availability", getObjectAvailability());
+    });
+
+    // Handle checking if TouchDesigner is connected
+    socket.on("check-touchdesigner", callback => {
+      callback({ connected: isTouchDesignerConnected() });
     });
 
     // Handle user clicking a object button

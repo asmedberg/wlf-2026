@@ -9,7 +9,7 @@ import QueueView from "./QueueView";
 import Connecting from "../Connecting";
 
 export default function AIExperience() {
-  const { getSocket, isConnected } = useSocket();
+  const { getSocket, isTouchDesignerConnected } = useSocket();
 
   // Multi-step state
   const [step, setStep] = useState("questions"); // 'questions' | 'name' | 'queue'
@@ -93,6 +93,11 @@ export default function AIExperience() {
     });
   };
 
+  // Check first if TD is connected
+  if (!isTouchDesignerConnected) {
+    return <Connecting />;
+  }
+
   // Render based on step
   if (step === "queue") {
     return <QueueView submissionId={submissionId} name={name} />;
@@ -100,8 +105,6 @@ export default function AIExperience() {
 
   return (
     <>
-      {!isConnected && <Connecting />}
-
       {step === "questions" && (
         <QuestionForm
           answers={answers}

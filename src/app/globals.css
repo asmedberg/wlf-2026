@@ -156,6 +156,11 @@
   animation: conic-spin 2s linear infinite;
 }
 
+@utility animate-hue-rotation {
+  filter: hue-rotate(var(--angle));
+  animation: conic-spin 2s linear infinite;
+}
+
 @keyframes animatedgradient {
   0% {
     background-position: 0% 50%;

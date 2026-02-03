@@ -30,34 +30,37 @@ export default function ObjectGrid() {
               relative p-0 border-2 text-white
               ${
                 state.available
-                  ? "border-transparent text-center text-xl bg-transparent gradient-border cursor-pointer"
+                  ? "border-transparent text-center text-xl bg-transparent animate-hue-rotation gradient-border cursor-pointer"
                   : state.running
-                    ? "animate-conic-spin border-transparent bg-transparent gradient-border cursor-not-allowed"
+                    ? "border-transparent bg-transparent gradient-border cursor-not-allowed"
                     : "border-gray-800 bg-linear-to-b from-gray-950/85 to-gray-800/85 cursor-not-allowed"
               }
             `}
           >
             <div className="aspect-4/3">
-              <div className="absolute inset-0 -z-10">
-                <div className="w-full h-full flex flex-col items-center justify-center leading-none">
-                  {state.available || state.running ? (
-                    <>
-                      <div className="text-2xl">{objectId.replace("object", "Object ")}</div>
-                      <div className="text-md">{state.running ? "Running" : "Ready"}</div>
-                    </>
-                  ) : (
-                    <div>Offline</div>
-                  )}
-                </div>
-              </div>
               <Image
                 src={`/${objectId}.jpg`}
                 alt={objectId.replace("object", "Object ")}
                 objectFit="cover"
                 width="188"
                 height="106"
-                className="object-cover w-full h-full"
+                className={`
+                  object-cover w-full h-full saturate-200 opacity-80
+                  ${!state.running && !state.available ? "blur-xs brightness-50 grayscale" : ""}
+                  `}
               />
+              <div className="absolute inset-0 z-10">
+                <div className="w-full h-full flex flex-col items-center justify-center text-xl text-white/70 tracking-wider leading-none">
+                  {state.available || state.running ? (
+                    <>
+                      <div>{state.running ? "Running" : "Ready"}</div>
+                      {state.running && <div className="absolute inset-0 z-20 animate-conic-spin" />}
+                    </>
+                  ) : (
+                    <div>Offline</div>
+                  )}
+                </div>
+              </div>
             </div>
           </button>
         ))}

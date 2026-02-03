@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body
         className={[
-          `min-h-screen bg-[url('/pixel-gradient-1200.jpg')] bg-cover bg-center bg-no-repeat bg-black`,
+          `min-h-dvh bg-[url('/pixel-gradient-1200.jpg')] bg-cover bg-center bg-no-repeat bg-black`,
           `text-white ${jersey15.className} antialiased`
         ].join(" ")}
       >

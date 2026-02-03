@@ -15,6 +15,7 @@ export function SocketProvider({ children }) {
   const socketRef = useRef(null);
   const [objects, setObjects] = useState({});
   const [isConnected, setIsConnected] = useState(false);
+  const [isTouchDesignerConnected, setIsTouchDesignerConnected] = useState(false);
 
   useEffect(() => {
     // Initialize socket connection
@@ -23,23 +24,31 @@ export function SocketProvider({ children }) {
       autoConnect: true
     });
 
-    // setSocket(socketInstance);
     socketRef.current = socketInstance;
+
+    const checkTouchDesigner = () => {
+      socketInstance.emit("check-touchdesigner", response => {
+        setIsTouchDesignerConnected(response.connected);
+      });
+    };
 
     socketInstance.on("connect", () => {
       console.log("Connected to server");
       setIsConnected(true);
       socketInstance.emit("get-objects");
+      checkTouchDesigner();
     });
 
     socketInstance.on("disconnect", () => {
       console.log("Disconnected from server");
       setIsConnected(false);
+      setIsTouchDesignerConnected(false);
     });
 
     socketInstance.on("object-availability", availability => {
       console.log("Object availability updated:", availability);
       setObjects(availability);
+      checkTouchDesigner();
     });
 
     socketInstance.on("object-triggered", data => {
@@ -72,6 +81,7 @@ export function SocketProvider({ children }) {
         getSocket,
         objects,
         isConnected,
+        isTouchDesignerConnected,
         triggerObject
       }}
     >

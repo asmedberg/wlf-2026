@@ -263,6 +263,7 @@ app.prepare().then(() => {
       // Update submission with name and set to waiting
       submission.name = name;
       submission.status = "waiting";
+      submission.timestamp = Date.now();
       submissions.set(submissionId, submission);
 
       console.log(`Name submitted for ${submissionId}: ${name}`);
@@ -274,7 +275,8 @@ app.prepare().then(() => {
         touchDesignerSockets.forEach(tdSocket => {
           tdSocket.emit("name-submitted", {
             id: submissionId,
-            name: submission.name
+            name: submission.name,
+            timestamp: submission.timestamp
           });
         });
       }

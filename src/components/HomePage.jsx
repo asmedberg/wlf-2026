@@ -42,7 +42,7 @@ export default function HomePage() {
   if (locationStatus === "outside") {
     return (
       <div className="text-center">
-        <h2 className="mb-6 text-shadow-med">You&apos;re not in Portland</h2>
+        <h2 className="mb-6 text-shadow-med">You&apos;re too far from the experience.</h2>
         <button onClick={checkLocation}>Try Again</button>
       </div>
     );

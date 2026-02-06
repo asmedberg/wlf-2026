@@ -135,7 +135,6 @@ export default function QueueView({ submissionId, name }) {
     <div>
       <>
         <h3 className="mb-2 text-shadow-med">Hello, {name}!</h3>
-        <p className="text-gray-300 mb-8">ID: {submissionId?.slice(0, 16)}...</p>
 
         <div className={`border-2 p-6 mb-6 ${getStatusColor()}`}>
           <div className="text-center">

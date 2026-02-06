@@ -65,10 +65,10 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY . ./
 
-# Create cache directory with proper permissions BEFORE switching to node user
+# Create cache and analytics directories with proper permissions BEFORE switching to node user
 USER root
-RUN mkdir -p .next/cache/images && \
-    chown -R node:node .next/cache
+RUN mkdir -p .next/cache/images analytics && \
+    chown -R node:node .next/cache analytics
 
 # Now switch to node user
 USER node

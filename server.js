@@ -32,7 +32,7 @@ for (let i = 1; i <= TOTAL_OBJECTS; i++) {
 }
 
 // Analytics logging
-const ANALYTICS_FILE = join(process.cwd(), "analytics.json");
+const ANALYTICS_FILE = join(process.cwd(), "analytics", "analytics.json");
 
 function logAnalyticsEvent(eventType, data) {
   const event = {

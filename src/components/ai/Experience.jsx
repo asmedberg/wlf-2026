@@ -41,10 +41,19 @@ export default function AIExperience() {
       router.replace("/");
     };
 
+    const handleNameTimeout = data => {
+      console.log("Name timeout:", data);
+
+      // Redirect to timeout page
+      router.replace("/session-timeout");
+    };
+
     socket.on("submission-cleared", handleSubmissionCleared);
+    socket.on("name-timeout", handleNameTimeout);
 
     return () => {
       socket.off("submission-cleared", handleSubmissionCleared);
+      socket.off("name-timeout", handleNameTimeout);
     };
   }, [getSocket, router]);
 

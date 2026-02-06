@@ -60,12 +60,13 @@ app.prepare().then(() => {
   // Helper function to calculate estimated wait time
   function getEstimatedWaitTime(submissionId) {
     const position = getQueuePosition(submissionId);
-    if (!position || position === 1) {
-      return 0; // No wait if you're first or not in queue
+    if (!position) {
+      return 0; // Not in queue
     }
 
-    // Calculate based on people ahead in queue
-    const peopleAhead = position - 1;
+    // Position 1 = next in line = wait for current player (31s)
+    // Position 2 = 2 people ahead = 62s, etc.
+    const peopleAhead = position;
     const estimatedMs = peopleAhead * AVERAGE_PLAYING_TIME_MS;
 
     return Math.ceil(estimatedMs / 1000); // Return in seconds

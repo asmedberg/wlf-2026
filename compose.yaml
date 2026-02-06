@@ -17,6 +17,8 @@ services:
       NODE_ENV: production
     ports:
       - ${HOST_PORT:-3000}:3000
+    volumes:
+      - analytics-data:/app/analytics
     restart: unless-stopped
 # The commented out section below is an example of how to define a PostgreSQL
 # database that your application can use. `depends_on` tells Docker Compose to
@@ -45,6 +47,9 @@ services:
 #       interval: 10s
 #       timeout: 5s
 #       retries: 5
+volumes:
+  analytics-data:
+
 # volumes:
 #   db-data:
 # secrets:

@@ -12,7 +12,8 @@ const LocationContext = createContext({
 export const useLocation = () => useContext(LocationContext);
 
 const PORTLAND_CENTER = { lat: 45.5160809, lng: -122.674687 };
-const ALLOWED_RADIUS_KM = 0.5;
+// const ALLOWED_RADIUS_KM = 0.5;
+const ALLOWED_RADIUS_KM = 50;
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;

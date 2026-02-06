@@ -1,6 +1,8 @@
 import { createServer } from "http";
 import next from "next";
 import { Server } from "socket.io";
+import { appendFileSync } from "fs";
+import { join } from "path";
 
 const port = parseInt(process.env.HOST_PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
@@ -29,10 +31,28 @@ for (let i = 1; i <= TOTAL_OBJECTS; i++) {
   };
 }
 
+// Analytics logging
+const ANALYTICS_FILE = join(process.cwd(), "analytics", "analytics.json");
+
+function logAnalyticsEvent(eventType, data) {
+  const event = {
+    timestamp: new Date().toISOString(),
+    type: eventType,
+    ...data
+  };
+
+  try {
+    // Append as JSON Lines format (one JSON object per line)
+    appendFileSync(ANALYTICS_FILE, JSON.stringify(event) + "\n");
+  } catch (error) {
+    console.error("Failed to write analytics:", error);
+  }
+}
+
 app.prepare().then(() => {
   const httpServer = createServer(handler);
 
-  // allowEIO3 is required for TouchDesinger compatibility
+  // allowEIO3 is required for TouchDesigner compatibility
   const io = new Server(httpServer, {
     allowEIO3: true,
     cors: {
@@ -102,7 +122,7 @@ app.prepare().then(() => {
     return availability;
   }
 
-  // Broadcast room availability to all clients
+  // Broadcast object availability to all clients
   function broadcastObjectAvailability() {
     io.emit("object-availability", getObjectAvailability());
   }
@@ -138,7 +158,7 @@ app.prepare().then(() => {
       broadcastObjectAvailability();
     });
 
-    // Handle regular user requesting room list
+    // Handle regular user requesting object list
     socket.on("get-objects", () => {
       socket.emit("object-availability", getObjectAvailability());
     });
@@ -148,11 +168,11 @@ app.prepare().then(() => {
       callback({ connected: isTouchDesignerConnected() });
     });
 
-    // Handle user clicking a object button
+    // Handle user clicking an object button
     socket.on("trigger-object", (objectId, callback) => {
       // Validate object exists
       if (!objectState[objectId]) {
-        return callback({ seccess: false, error: "Object does not exist" });
+        return callback({ success: false, error: "Object does not exist" });
       }
 
       // Check if object is already running
@@ -170,10 +190,16 @@ app.prepare().then(() => {
 
       console.log(`User ${socket.id} triggered ${objectId}`);
 
+      // Log analytics event
+      logAnalyticsEvent("object_triggered", {
+        objectId,
+        userId: socket.id
+      });
+
       // Notify the user
       callback({ success: true, objectId });
 
-      //Notify TouchDesigner to start the object
+      // Notify TouchDesigner to start the object
       io.emit("object-triggered", {
         objectId,
         userId: socket.id
@@ -222,7 +248,8 @@ app.prepare().then(() => {
         answers,
         name: null,
         status: "pending-name", // waiting for name submission
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        nameTimeout: null // Track timeout
       };
 
       submissions.set(submissionId, submission);
@@ -243,6 +270,26 @@ app.prepare().then(() => {
         });
       }
 
+      // Set 30-second timeout for name submission
+      const timeout = setTimeout(() => {
+        const sub = submissions.get(submissionId);
+        if (sub && sub.status === "pending-name") {
+          console.log(`Name timeout for submission: ${submissionId}`);
+
+          // Notify the user
+          const userSocket = io.sockets.sockets.get(sub.socketId);
+          if (userSocket) {
+            userSocket.emit("name-timeout", { submissionId });
+          }
+
+          // Remove submission
+          submissions.delete(submissionId);
+          userSubmissions.delete(sub.socketId);
+        }
+      }, 30000); // 30 seconds
+
+      submission.nameTimeout = timeout;
+
       callback({ success: true, submissionId });
     });
 
@@ -261,6 +308,12 @@ app.prepare().then(() => {
         return callback({ success: false, error: "Unauthorized" });
       }
 
+      // Clear the timeout since name was submitted in time
+      if (submission.nameTimeout) {
+        clearTimeout(submission.nameTimeout);
+        submission.nameTimeout = null;
+      }
+
       // Update submission with name and set to waiting
       submission.name = name;
       submission.status = "waiting";
@@ -268,6 +321,13 @@ app.prepare().then(() => {
       submissions.set(submissionId, submission);
 
       console.log(`Name submitted for ${submissionId}: ${name}`);
+
+      // Log analytics event
+      logAnalyticsEvent("ai_experience_completed", {
+        submissionId,
+        userId: socket.id,
+        name
+      });
 
       // Send name to TouchDesigner
       const touchDesignerSockets = Array.from(io.sockets.sockets.values()).filter(s => s.data.isTouchDesigner);
@@ -329,7 +389,7 @@ app.prepare().then(() => {
         });
       }
 
-      // If status changed to processing or completed, update queue for waiting users
+      // If status changed to displaying or completed, update queue for waiting users
       if (status === "displaying" || status === "completed") {
         broadcastQueueUpdates();
       }
@@ -405,6 +465,11 @@ app.prepare().then(() => {
               });
             }
           }
+
+          // Clear any pending timeouts
+          if (submission.nameTimeout) {
+            clearTimeout(submission.nameTimeout);
+          }
         }
 
         // Clear the submission maps
@@ -419,6 +484,11 @@ app.prepare().then(() => {
       if (submissionId) {
         const submission = submissions.get(submissionId);
         if (submission && submission.status === "pending-name") {
+          // Clear timeout for incomplete submissions
+          if (submission.nameTimeout) {
+            clearTimeout(submission.nameTimeout);
+          }
+
           // Remove incomplete submissions
           submissions.delete(submissionId);
           userSubmissions.delete(socket.id);
@@ -434,7 +504,6 @@ app.prepare().then(() => {
       process.exit(1);
     })
     .listen(port, () => {
-      // process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:3000:${HOST_PORT}`
       console.log(`> Ready on ${process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:${port}`}`);
     });
 

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useSocket } from "@/lib/SocketProvider";
 import { questions } from "@/lib/promptQuestions";
 import { validateName } from "@/lib/profanityFilter";
@@ -9,6 +10,7 @@ import QueueView from "./QueueView";
 import Connecting from "../Connecting";
 
 export default function AIExperience() {
+  const router = useRouter();
   const { getSocket, isTouchDesignerConnected } = useSocket();
 
   // Multi-step state
@@ -23,6 +25,28 @@ export default function AIExperience() {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState("");
   const [isSubmittingName, setIsSubmittingName] = useState(false);
+
+  // Listen for submission-cleared event
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleSubmissionCleared = data => {
+      console.log("Submission cleared:", data);
+
+      // Notify the user
+      alert(`Your submission was cleared: ${data.reason}`);
+
+      // Replace history to home so back button doesn't work
+      router.replace("/");
+    };
+
+    socket.on("submission-cleared", handleSubmissionCleared);
+
+    return () => {
+      socket.off("submission-cleared", handleSubmissionCleared);
+    };
+  }, [getSocket, router]);
 
   // Question handlers
   const handleAnswerChange = (questionId, answer) => {

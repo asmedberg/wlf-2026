@@ -391,6 +391,26 @@ app.prepare().then(() => {
           objectState[objectId].running = false;
         }
 
+        // Clear all submissions
+        console.log(`Clearing ${submissions.size} submissions due to TouchDesigner disconnect`);
+
+        // Notify all users with active submissions
+        for (const [submissionId, submission] of submissions.entries()) {
+          if (submission.socketId) {
+            const userSocket = io.sockets.sockets.get(submission.socketId);
+            if (userSocket) {
+              userSocket.emit("submission-cleared", {
+                submissionId,
+                reason: "TouchDesigner disconnected"
+              });
+            }
+          }
+        }
+
+        // Clear the submission maps
+        submissions.clear();
+        userSubmissions.clear();
+
         broadcastObjectAvailability();
         return;
       }

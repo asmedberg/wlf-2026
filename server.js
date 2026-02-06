@@ -1,6 +1,8 @@
 import { createServer } from "http";
 import next from "next";
 import { Server } from "socket.io";
+import { appendFileSync } from "fs";
+import { join } from "path";
 
 const port = parseInt(process.env.HOST_PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
@@ -27,6 +29,24 @@ for (let i = 1; i <= TOTAL_OBJECTS; i++) {
     running: false,
     touchDesignerConnected: false
   };
+}
+
+// Analytics logging
+const ANALYTICS_FILE = join(process.cwd(), "analytics.json");
+
+function logAnalyticsEvent(eventType, data) {
+  const event = {
+    timestamp: new Date().toISOString(),
+    type: eventType,
+    ...data
+  };
+
+  try {
+    // Append as JSON Lines format (one JSON object per line)
+    appendFileSync(ANALYTICS_FILE, JSON.stringify(event) + "\n");
+  } catch (error) {
+    console.error("Failed to write analytics:", error);
+  }
 }
 
 app.prepare().then(() => {
@@ -170,6 +190,12 @@ app.prepare().then(() => {
 
       console.log(`User ${socket.id} triggered ${objectId}`);
 
+      // Log analytics event
+      logAnalyticsEvent("object_triggered", {
+        objectId,
+        userId: socket.id
+      });
+
       // Notify the user
       callback({ success: true, objectId });
 
@@ -295,6 +321,13 @@ app.prepare().then(() => {
       submissions.set(submissionId, submission);
 
       console.log(`Name submitted for ${submissionId}: ${name}`);
+
+      // Log analytics event
+      logAnalyticsEvent("ai_experience_completed", {
+        submissionId,
+        userId: socket.id,
+        name
+      });
 
       // Send name to TouchDesigner
       const touchDesignerSockets = Array.from(io.sockets.sockets.values()).filter(s => s.data.isTouchDesigner);

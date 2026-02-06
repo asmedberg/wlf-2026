@@ -15,7 +15,7 @@ const userSubmissions = new Map(); // socketId -> submissionId
 let submissionCounter = 0;
 
 // Configuration
-const AVERAGE_PLAYING_TIME_MS = 31000; // 31 seconds per submission (adjust based on your needs)
+const AVERAGE_PLAYING_TIME_MS = 30000; // 30 seconds per submission (adjust based on your needs)
 // IMPORTANT: Update this value based on how long TouchDesigner typically takes to process each submission
 // This is used to calculate estimated wait times for users in the queue
 

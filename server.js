@@ -16,7 +16,7 @@ let submissionCounter = 0;
 
 // Configuration
 const AVERAGE_PLAYING_TIME_MS = 30000; // 30 seconds per submission (adjust based on your needs)
-// IMPORTANT: Update this value based on how long TouchDesigner typically takes to process each submission
+// IMPORTANT: Update this value based on how long TouchDesigner typically takes to display each submission
 // This is used to calculate estimated wait times for users in the queue
 
 // Object state management
@@ -511,14 +511,3 @@ app.prepare().then(() => {
     `> Server listening at ${process.env.NEXT_PUBLIC_SOCKET_URL || `http://localhost:${port}`} as ${dev ? "development" : process.env.NODE_ENV}`
   );
 });
-
-// // Optional: Clean up old completed submissions periodically
-// setInterval(() => {
-//   const oneHourAgo = Date.now() - (60 * 60 * 1000);
-//   for (const [submissionId, submission] of submissions.entries()) {
-//     if (submission.status === 'completed' && submission.timestamp < oneHourAgo) {
-//       submissions.delete(submissionId);
-//       console.log(`Cleaned up old submission: ${submissionId}`);
-//     }
-//   }
-// }, 5 * 60 * 1000); // Run every 5 minutes

@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Pixel Drift
+
+An interactive, location-based art installation web experience presented by For Good & Company. Visitors at the physical installation in Portland, OR use their phones to participate in two real-time experiences powered by TouchDesigner.
+
+Built with Next.js 16, React 19, Socket.io, and Tailwind CSS 4.
+
+## Experiences
+
+### AI Experience (`/ai`)
+
+A multi-step creative flow where users answer three prompts (environment, tone, and style), enter their name, and join a real-time queue. Submissions are sent to TouchDesigner for visual rendering. Users see their queue position and estimated wait time via live Socket.io updates.
+
+### Instant Experience (`/instant`)
+
+A grid of 10 interactive objects connected to TouchDesigner. Users tap an available object to trigger it instantly. Object availability updates in real-time as TouchDesigner reports status changes.
+
+## Architecture
+
+```
+Browser (React) <--Socket.io--> Node.js Server <--Socket.io--> TouchDesigner
+```
+
+The custom Node.js server (`server.js`) serves the Next.js frontend and manages all real-time communication via Socket.io. It maintains submission queues, object state, and logs analytics events.
+
+Key server responsibilities:
+
+- Submission queue with position tracking and estimated wait times
+- Object availability state (10 objects, each tracked independently)
+- TouchDesigner connection management and event relay
+- Profanity filtering on name submissions
+- Analytics logging (JSON Lines format to `analytics/analytics.json`)
+- 30-second timeout for incomplete submissions
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 24+
+- npm
+
+### Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Production (Docker)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker compose up --build
+```
 
-## Learn More
+The Docker build accepts `NEXT_PUBLIC_SOCKET_URL` as a build argument to configure the Socket.io connection URL.
 
-To learn more about Next.js, take a look at the following resources:
+### Other Commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build    # Build for production
+npm start        # Start production server
+npm run lint     # Run ESLint
+npm test         # Run tests (Vitest)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment Variables
 
-## Deploy on Vercel
+| Variable                 | Default                 | Description                                      |
+| ------------------------ | ----------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SOCKET_URL` | `http://localhost:3000` | Socket.io server URL (used by client and server) |
+| `HOST_PORT`              | `3000`                  | Server port                                      |
+| `NODE_ENV`               | `development`           | Set to `production` for production builds        |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Location Gating
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app uses the browser Geolocation API to verify visitors are within 0.5 km of the installation site in Portland, OR. Users outside the radius see a message indicating the experience is location-restricted.
